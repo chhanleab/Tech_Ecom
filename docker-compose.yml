@@ -1,0 +1,14 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: volta_db
+      MYSQL_USER: volta
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: local-root
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - volta-mysql-data:/var/lib/mysql
+volumes:
+  volta-mysql-data:

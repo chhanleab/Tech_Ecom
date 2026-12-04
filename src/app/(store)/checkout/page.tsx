@@ -1,0 +1,251 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { Lock, ArrowLeft } from "lucide-react";
+import { useCartStore } from "@/store/useCartStore";
+import { BRAND } from "@/config/brand";
+import { formatPrice } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+
+export default function CheckoutPage() {
+  const { items, promo, getSubtotalCents, getDiscountCents } = useCartStore();
+  const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    line1: "",
+    line2: "",
+    city: "",
+    state: "",
+    postalCode: "",
+    country: "US",
+    phone: ""
+  });
+
+  const subtotal = getSubtotalCents();
+  const discount = getDiscountCents();
+  const net = Math.max(0, subtotal - discount);
+  const shippingCents =
+    shippingMethod === "express"
+      ? BRAND.expressShippingCents
+      : net >= BRAND.freeShippingThresholdCents
+      ? 0
+      : BRAND.standardShippingCents;
+  const total = net + shippingCents;
+
+  const handleCheckout = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+          shippingAddress: form,
+          shippingMethod,
+          promoCode: promo?.code
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Unable to initiate Stripe checkout.");
+        setLoading(false);
+        return;
+      }
+
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch {
+      setError("Network error initiating checkout.");
+      setLoading(false);
+    }
+  };
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 pt-36 pb-24 text-center">
+        <h1 className="font-serif text-4xl text-ink">Your bag is empty</h1>
+        <p className="mt-3 text-muted">Add hardware to your bag before checking out.</p>
+        <Link href="/shop" className="mt-8 inline-block">
+          <Button>Return to Catalog</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl px-6 pt-32 pb-24">
+      <Link href="/shop" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink">
+        <ArrowLeft className="h-3.5 w-3.5" /> Continue Shopping
+      </Link>
+      <h1 className="mt-3 font-serif text-4xl sm:text-5xl text-ink">
+        Secure <em>Checkout</em>
+      </h1>
+
+      <form onSubmit={handleCheckout} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="space-y-8 lg:col-span-7">
+          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-5">
+            <h2 className="font-serif text-2xl text-ink">Delivery Details</h2>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-muted mb-1.5">Full Name *</label>
+                <input
+                  required
+                  value={form.fullName}
+                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted mb-1.5">Email for Receipt *</label>
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-muted mb-1.5">Street Address *</label>
+              <input
+                required
+                value={form.line1}
+                onChange={(e) => setForm({ ...form, line1: e.target.value })}
+                className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="block text-xs font-medium text-muted mb-1.5">City *</label>
+                <input
+                  required
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted mb-1.5">State / Region *</label>
+                <input
+                  required
+                  value={form.state}
+                  onChange={(e) => setForm({ ...form, state: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-muted mb-1.5">Postal Code *</label>
+                <input
+                  required
+                  value={form.postalCode}
+                  onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
+                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Shipping Method */}
+          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-4">
+            <h2 className="font-serif text-2xl text-ink">Courier Speed</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setShippingMethod("standard")}
+                className={`rounded-2xl border p-4 text-left transition-all ${
+                  shippingMethod === "standard" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-bg"
+                }`}
+              >
+                <div className="flex justify-between font-medium text-sm text-ink">
+                  <span>Insured Ground (3–5 Days)</span>
+                  <span>{net >= BRAND.freeShippingThresholdCents ? "Free" : formatPrice(BRAND.standardShippingCents)}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">Signature required on hardware over $500.</p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShippingMethod("express")}
+                className={`rounded-2xl border p-4 text-left transition-all ${
+                  shippingMethod === "express" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-bg"
+                }`}
+              >
+                <div className="flex justify-between font-medium text-sm text-ink">
+                  <span>Priority Air (1–2 Days)</span>
+                  <span>{formatPrice(BRAND.expressShippingCents)}</span>
+                </div>
+                <p className="mt-1 text-xs text-muted">Next-business-day dispatch before 2 PM.</p>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <div className="lg:col-span-5">
+          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-6">
+            <h2 className="font-serif text-2xl text-ink">Order Summary</h2>
+
+            <ul className="divide-y divide-border">
+              {items.map((item) => (
+                <li key={item.variantId} className="flex items-center gap-3 py-3">
+                  <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface-alt">
+                    <Image src={item.image} alt={item.name} fill className="object-cover" sizes="56px" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="truncate text-sm font-medium text-ink">{item.name}</div>
+                    <div className="text-xs text-muted">{item.variantLabel} × {item.quantity}</div>
+                  </div>
+                  <div className="text-sm font-semibold text-ink">
+                    {formatPrice(item.priceCents * item.quantity)}
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="space-y-2 border-t border-border pt-4 text-sm">
+              <div className="flex justify-between text-muted">
+                <span>Subtotal</span>
+                <span>{formatPrice(subtotal)}</span>
+              </div>
+              {discount > 0 && (
+                <div className="flex justify-between text-accent font-medium">
+                  <span>Promo ({promo?.code})</span>
+                  <span>-{formatPrice(discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-muted">
+                <span>Shipping</span>
+                <span>{shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
+              </div>
+              <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold text-ink">
+                <span>Total</span>
+                <span>{formatPrice(total)}</span>
+              </div>
+            </div>
+
+            {error && <p className="rounded-xl bg-red-500/10 p-3 text-xs text-red-600">{error}</p>}
+
+            <Button type="submit" size="lg" loading={loading} className="w-full">
+              <Lock className="h-4 w-4" /> Pay with Stripe ({formatPrice(total)})
+            </Button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

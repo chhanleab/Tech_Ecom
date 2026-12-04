@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: 244 241 236;
+    --color-surface: 250 248 245;
+    --color-surface-alt: 234 229 220;
+    --color-ink: 20 20 19;
+    --color-muted: 89 87 83;
+    --color-border: 222 217 208;
+    --color-accent: 29 78 216;
+    --color-accent-hover: 30 64 175;
+  }
+
+  .dark {
+    --color-bg: 15 15 14;
+    --color-surface: 24 24 22;
+    --color-surface-alt: 34 33 30;
+    --color-ink: 244 241 236;
+    --color-muted: 163 159 152;
+    --color-border: 44 43 40;
+    --color-accent: 59 130 246;
+    --color-accent-hover: 96 165 250;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-ink));
+  }
+
+  body {
+    @apply font-sans antialiased selection:bg-accent selection:text-white;
+  }
+
+  h1, h2, .font-editorial {
+    @apply font-serif tracking-tight;
+  }
+
+  h1 em, h2 em, .font-editorial em {
+    @apply italic font-normal text-accent;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
