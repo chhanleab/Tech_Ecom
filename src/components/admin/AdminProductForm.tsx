@@ -47,7 +47,7 @@ export function AdminProductForm({
 
   const [name, setName] = useState(initialProduct?.name || "");
   const [slug, setSlug] = useState(initialProduct?.slug || "");
-  const [brand, setBrand] = useState(initialProduct?.brand || "VOLTA");
+  const [brand, setBrand] = useState(initialProduct?.brand || "ThyNet");
   const [tagline, setTagline] = useState(initialProduct?.tagline || "");
   const [description, setDescription] = useState(initialProduct?.description || "");
   const [shortSpecs, setShortSpecs] = useState(initialProduct?.shortSpecs || "");

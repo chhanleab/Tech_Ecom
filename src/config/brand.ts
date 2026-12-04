@@ -1,5 +1,5 @@
 export const BRAND = {
-  name: "VOLTA",
+  name: "ThyNet",
   tagline: "Precision-built essentials for modern work and sound.",
   domain: "volta.tech",
   url: process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),

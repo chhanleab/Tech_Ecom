@@ -22,7 +22,7 @@ const STORY_WORDS = [
   { text: "Every", italic: false },
   { text: "device", italic: false },
   { text: "at", italic: false },
-  { text: "VOLTA", italic: false },
+  { text: "ThyNet", italic: false },
   { text: "is", italic: false },
   { text: "tested", italic: false },
   { text: "for", italic: false },

@@ -28,7 +28,7 @@ export default async function CheckoutSuccessPage({
         Order <em>Confirmed</em>
       </h1>
       <p className="mt-3 text-base text-muted">
-        Thank you for choosing VOLTA. Your hardware allocation is confirmed and a receipt has been sent to your email.
+        Thank you for choosing ThyNet. Your hardware allocation is confirmed and a receipt has been sent to your email.
       </p>
 
       {order && (

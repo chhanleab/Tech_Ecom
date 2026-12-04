@@ -1,4 +1,4 @@
-# VOLTA — Editorial Consumer Tech Storefront
+# ThyNet — Editorial Consumer Tech Storefront
 
 Production-ready full-stack e-commerce platform built with Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion, TiDB Cloud (MySQL protocol), Prisma, NextAuth, Stripe Checkout + Webhooks, Zustand, Zod, and Resend.
 

@@ -7,7 +7,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
           <div className="md:col-span-1">
-            <Link href="/" className="font-serif text-2xl tracking-[0.18em] uppercase text-ink">
+            <Link href="/" className="font-serif text-2xl tracking-[0.18em] text-ink">
               {BRAND.name}
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted">{BRAND.tagline}</p>

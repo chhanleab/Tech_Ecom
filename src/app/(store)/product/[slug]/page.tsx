@@ -124,7 +124,7 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
               <h3 className="mt-3 font-medium text-ink">{rev.title}</h3>
               <p className="mt-2 text-sm text-muted leading-relaxed">{rev.body}</p>
-              <div className="mt-4 text-xs font-medium text-ink">{rev.user.name || "VOLTA Member"}</div>
+              <div className="mt-4 text-xs font-medium text-ink">{rev.user.name || "ThyNet Member"}</div>
             </div>
           ))}
         </div>

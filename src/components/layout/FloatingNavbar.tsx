@@ -70,7 +70,7 @@ export function FloatingNavbar() {
           {/* Center Wordmark */}
           <Link
             href="/"
-            className="font-serif text-2xl tracking-[0.18em] uppercase text-ink select-none"
+            className="font-serif text-2xl tracking-[0.18em] text-ink select-none"
           >
             {BRAND.name}
           </Link>

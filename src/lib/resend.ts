@@ -41,7 +41,7 @@ export async function sendOrderConfirmationEmail(params: {
     html: `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F4F1EC;padding:40px 20px;color:#141413;">
         <div style="max-width:560px;margin:0 auto;background:#FAF8F5;border-radius:24px;padding:36px;border:1px solid #DED9D0;">
-          <div style="font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#1D4ED8;font-weight:600;">${BRAND.name}</div>
+          <div style="font-size:13px;letter-spacing:0.18em;color:#1D4ED8;font-weight:600;">${BRAND.name}</div>
           <h1 style="font-family:Georgia,serif;font-weight:400;font-size:28px;margin:12px 0;">Thank you, ${params.customerName}.</h1>
           <p style="color:#595753;font-size:15px;line-height:1.6;">Your order <strong>${params.orderNumber}</strong> has been confirmed and is entering preparation.</p>
           <table style="width:100%;border-collapse:collapse;margin:24px 0;font-size:14px;">

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 
 export const metadata = {
   title: "Design Philosophy",
-  description: "How VOLTA curates and engineers enduring consumer hardware."
+  description: "How ThyNet curates and engineers enduring consumer hardware."
 };
 
 export default function AboutPage() {
@@ -15,13 +15,13 @@ export default function AboutPage() {
         Architecture for the <em>Desktop</em> &amp; Pocket.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-muted">
-        VOLTA was founded on a simple conviction: modern consumer electronics have grown loud, disposable, and visually cluttered. We curate and engineer hardware defined by honest materials—bead-blasted aluminum, grade-5 titanium, acoustic wool, and sapphire glass.
+        ThyNet was founded on a simple conviction: modern consumer electronics have grown loud, disposable, and visually cluttered. We curate and engineer hardware defined by honest materials—bead-blasted aluminum, grade-5 titanium, acoustic wool, and sapphire glass.
       </p>
 
       <div className="relative mt-12 aspect-[16/9] overflow-hidden rounded-panel bg-surface-alt">
         <Image
           src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=1800&q=85"
-          alt="VOLTA hardware design studio"
+          alt="ThyNet hardware design studio"
           fill
           className="object-cover"
         />

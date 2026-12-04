@@ -24,7 +24,7 @@ export function ParallaxHero() {
         <motion.div style={{ y, scale }} className="absolute inset-0">
           <Image
             src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=2000&q=90"
-            alt="VOLTA flagship workstation in studio light"
+            alt="ThyNet flagship workstation in studio light"
             fill
             priority
             className="object-cover opacity-75"
