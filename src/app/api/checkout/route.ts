@@ -17,6 +17,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid checkout input" }, { status: 400 });
     }
 
+    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+      return NextResponse.json({ error: "Payments are temporarily unavailable." }, { status: 503 });
+    }
+
     const { items, shippingAddress, shippingMethod, promoCode } = parsed.data;
     const session = await getServerSession(authOptions);
 

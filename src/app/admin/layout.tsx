@@ -1,7 +1,13 @@
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+import { authOptions } from "@/lib/auth";
 import Link from "next/link";
 import { LayoutDashboard, Package, ShoppingCart } from "lucide-react";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const session = await getServerSession(authOptions);
+  if ((session?.user as { role?: string } | undefined)?.role !== "ADMIN") redirect("/");
+
   return (
     <div className="mx-auto max-w-7xl px-6 pt-28 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
