@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { BRAND } from "@/config/brand";
 
 export function Footer() {
@@ -7,7 +8,8 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
           <div className="md:col-span-1">
-            <Link href="/" className="font-serif text-2xl tracking-[0.18em] text-ink">
+            <Link href="/" className="inline-flex items-center gap-1.5 font-serif text-xl sm:text-2xl tracking-wide text-ink">
+              <Image src="/thynet-logo.png" alt="" width={32} height={32} className="h-7 w-7 shrink-0 rounded-md sm:h-8 sm:w-8" />
               {BRAND.name}
             </Link>
             <p className="mt-4 text-sm leading-relaxed text-muted">{BRAND.tagline}</p>

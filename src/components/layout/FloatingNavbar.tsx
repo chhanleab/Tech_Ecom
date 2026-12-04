@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Search, ShoppingBag, User, Menu, X } from "lucide-react";
 import { BRAND } from "@/config/brand";
@@ -70,8 +71,9 @@ export function FloatingNavbar() {
           {/* Center Wordmark */}
           <Link
             href="/"
-            className="font-serif text-2xl tracking-[0.18em] text-ink select-none"
+            className="inline-flex items-center gap-1.5 font-serif text-xl sm:text-2xl tracking-wide text-ink select-none"
           >
+            <Image src="/thynet-logo.png" alt="" width={32} height={32} className="h-7 w-7 shrink-0 rounded-md sm:h-8 sm:w-8" />
             {BRAND.name}
           </Link>
 

@@ -27,6 +27,7 @@ const instrumentSerif = Instrument_Serif({
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
+  icons: { icon: { url: "/thynet-logo.png", type: "image/png", sizes: "128x128" } },
   metadataBase: new URL(BRAND.url),
   title: {
     default: `${BRAND.name} — Precision Consumer Hardware`,
