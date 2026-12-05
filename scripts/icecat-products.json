@@ -1,0 +1,4 @@
+[
+  { "brand": "Samsung", "productCode": "REPLACE-WITH-REAL-MPN", "category": "phones", "priceCents": 79900, "stock": 5, "colorName": "Black", "colorHex": "#111111", "storage": "256 GB" },
+  { "gtin": "REPLACE-WITH-REAL-EAN", "category": "audio", "priceCents": 29900, "stock": 10 }
+]
