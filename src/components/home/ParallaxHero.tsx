@@ -19,7 +19,7 @@ export function ParallaxHero() {
   const scale = useTransform(scrollYProgress, [0, 1], [1, prefersReduced ? 1 : 1.06]);
 
   return (
-    <section ref={ref} className="relative h-[94vh] min-h-[680px] w-full px-4 pb-4 pt-24 sm:px-6">
+    <section ref={ref} className="relative w-full px-3 pb-3 pt-20 sm:h-[94vh] sm:min-h-[680px] sm:pb-4 sm:pt-24 sm:px-6">
       <div className="relative h-full w-full overflow-hidden rounded-panel border border-white/40 shadow-glass dark:border-white/15">
         <motion.div style={{ y, scale }} className="absolute inset-0">
           <Image
@@ -33,10 +33,10 @@ export function ParallaxHero() {
           <div className="absolute inset-0 bg-gradient-to-tr from-[#050b22]/85 via-[#0b1a4a]/40 to-cyan/10" />
         </motion.div>
 
-        <div className="relative z-10 flex h-full items-end p-4 sm:p-8 lg:p-12">
+        <div className="relative z-10 flex min-h-[75svh] sm:min-h-0 sm:h-full items-end p-3 sm:p-8 lg:p-12">
           <div className="grid w-full grid-cols-1 items-end gap-5 lg:grid-cols-12">
             <div
-              className="glass-dark rounded-panel p-7 text-white sm:p-10 lg:col-span-8"
+              className="glass-dark rounded-panel p-5 text-white sm:p-10 lg:col-span-8"
             >
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90">
                 <span className="h-1.5 w-1.5 rounded-full bg-cyan shadow-[0_0_10px_rgb(34_211_238)]" />

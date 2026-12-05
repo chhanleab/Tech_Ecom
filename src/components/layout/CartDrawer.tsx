@@ -76,7 +76,7 @@ export function CartDrawer() {
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
             aria-label="Shopping bag"
-            className="relative z-10 flex h-full w-full max-w-md flex-col glass-strong rounded-l-panel"
+            className="relative z-10 flex h-full w-full max-w-md flex-col glass-strong sm:rounded-l-panel"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border px-6 py-5">
@@ -111,7 +111,7 @@ export function CartDrawer() {
             </div>
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto px-6 py-4">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
                   <p className="font-display text-2xl text-ink">Your bag is empty</p>
@@ -131,7 +131,7 @@ export function CartDrawer() {
                       >
                         <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
                       </Link>
-                      <div className="flex flex-1 flex-col justify-between">
+                      <div className="flex min-w-0 flex-1 flex-col justify-between">
                         <div>
                           <div className="flex justify-between gap-2">
                             <Link
@@ -153,7 +153,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
                               aria-label="Decrease quantity"
-                              className="p-1.5 text-muted hover:text-ink"
+                              className="p-2.5 sm:p-1.5 text-muted hover:text-ink"
                             >
                               <Minus className="h-3 w-3" />
                             </button>
@@ -161,7 +161,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
                               aria-label="Increase quantity"
-                              className="p-1.5 text-muted hover:text-ink"
+                              className="p-2.5 sm:p-1.5 text-muted hover:text-ink"
                             >
                               <Plus className="h-3 w-3" />
                             </button>

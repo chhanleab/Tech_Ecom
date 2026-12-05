@@ -36,11 +36,11 @@ export function FloatingNavbar() {
 
   return (
     <>
-      <header className="fixed top-4 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+      <header className="fixed top-2 sm:top-4 inset-x-0 z-40 px-2 sm:px-6 pointer-events-none">
         <nav
           aria-label="Primary navigation"
           className={cn(
-            "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-4 sm:px-6 transition-all duration-300",
+            "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-2 sm:px-6 transition-all duration-300",
             scrolled
               ? "glass"
               : "glass-surface border border-white/50 dark:border-white/15"
@@ -63,7 +63,9 @@ export function FloatingNavbar() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
-            className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-white/50 dark:hover:bg-white/10"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
+            className="flex md:hidden h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-white/50 dark:hover:bg-white/10"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -81,28 +83,28 @@ export function FloatingNavbar() {
           <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => { setMobileMenuOpen(false); setSearchOpen(true); }}
               aria-label="Search devices"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
+              className="flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
             >
               <Search className="h-4 w-4" />
             </button>
 
-            <ThemeToggle />
+            <div className="hidden md:block"><ThemeToggle /></div>
 
             <Link
               href="/account"
               aria-label="Account"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
+              className="hidden md:flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
             >
               <User className="h-4 w-4" />
             </Link>
 
             <button
               type="button"
-              onClick={openDrawer}
+              onClick={() => { setMobileMenuOpen(false); openDrawer(); }}
               aria-label="Open shopping bag"
-              className="relative flex h-9 items-center gap-1.5 rounded-full btn-glow px-3.5 text-white transition-colors hover:brightness-110"
+              className="relative flex h-11 sm:h-9 items-center gap-1.5 rounded-full btn-glow px-3.5 text-white transition-colors hover:brightness-110"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="text-xs font-semibold tabular-nums">
@@ -114,18 +116,24 @@ export function FloatingNavbar() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="pointer-events-auto mx-auto mt-2 max-w-6xl glass-strong rounded-panel p-5 md:hidden">
-            <div className="flex flex-col gap-3">
+          <div id="mobile-navigation" className="max-h-[calc(100dvh-5rem)] overflow-y-auto pointer-events-auto mx-auto mt-2 max-w-6xl glass-strong rounded-panel p-5 md:hidden">
+            <div className="flex flex-col gap-1">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-base font-medium text-ink hover:bg-white/50 dark:hover:bg-white/10"
+                  className="flex min-h-11 items-center rounded-xl px-3 py-2 text-base font-medium text-ink hover:bg-white/50 dark:hover:bg-white/10"
                 >
                   {link.label}
                 </Link>
               ))}
+              <div className="flex items-center justify-between border-t border-border px-3 pt-2">
+                <Link href="/account" onClick={() => setMobileMenuOpen(false)} className="flex min-h-11 items-center gap-2">
+                  <User className="h-4 w-4" /> Account
+                </Link>
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         )}

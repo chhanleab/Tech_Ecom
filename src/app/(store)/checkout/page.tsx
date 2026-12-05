@@ -104,7 +104,7 @@ export default function CheckoutPage() {
                   required
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
@@ -125,7 +125,7 @@ export default function CheckoutPage() {
                 required
                 value={form.line1}
                 onChange={(e) => setForm({ ...form, line1: e.target.value })}
-                className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -136,7 +136,7 @@ export default function CheckoutPage() {
                   required
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -145,7 +145,7 @@ export default function CheckoutPage() {
                   required
                   value={form.state}
                   onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
                   required
                   value={form.postalCode}
                   onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>

@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { productImages } from "@/lib/product-images";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { ShopFilters } from "@/components/shop/ShopFilters";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { ProductDTO } from "@/types";
 import { Prisma } from "@prisma/client";
@@ -92,7 +93,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-6 pt-32 pb-20">
+    <div className="mx-auto max-w-7xl px-4 pt-24 sm:px-6 sm:pt-32 pb-20">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-8 md:flex-row md:items-end">
         <div>
           <span className="chip">Catalog</span>
@@ -103,9 +104,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <p className="text-sm text-muted">{totalCount} devices available</p>
       </div>
 
-      <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:mt-10 lg:gap-10 lg:grid-cols-12">
         {/* Filter Sidebar */}
-        <aside className="space-y-8 lg:col-span-3">
+        <ShopFilters key={JSON.stringify(searchParams)}>
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-widest text-ink">Category</h2>
             <div className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:gap-1.5">
@@ -194,10 +195,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               Reset all filters
             </Link>
           )}
-        </aside>
+        </ShopFilters>
 
         {/* Product Grid */}
-        <div className="lg:col-span-9">
+        <div className="min-w-0 lg:col-span-9">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap gap-2">
               {[
