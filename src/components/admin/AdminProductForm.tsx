@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { SpecValue } from "@/components/product/SpecValue";
+import { importPhone } from "@/lib/techapi";
 import { Button } from "@/components/ui/Button";
 
 interface CategoryOption {
@@ -62,6 +64,35 @@ export function AdminProductForm({
     ]
   );
 
+  const [record, setRecord] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [specs, setSpecs] = useState<Record<string, string>>(initialProduct?.specs || { Architecture: "Custom Silicon", Warranty: "2 Years" });
+  const [imported, setImported] = useState(false);
+
+  const loadPhone = async () => {
+    setImporting(true);
+    setError(null);
+    try {
+      const phone = await importPhone(record);
+      setName(phone.name);
+      setBrand(phone.brand);
+      setSlug(`${phone.brand}-${phone.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""));
+      setSpecs(phone.specs);
+      setShortSpecs(phone.summary);
+      setTagline(phone.summary);
+      setDescription(`${phone.brand} ${phone.name}. ${phone.summary}.`);
+      const phones = categories.find((category) => category.name.toLowerCase() === "phones");
+      if (phones) setCategoryId(phones.id);
+      setImported(true);
+      setImageUrl("");
+      setVariants([{ sku: "", colorName: "", colorHex: "#18181B", storage: null, ram: null, priceCents: 0, stock: 0 }]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The phone could not be imported.");
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -78,7 +109,7 @@ export function AdminProductForm({
       featured: initialProduct?.featured || false,
       categoryId,
       images: [imageUrl],
-      specs: initialProduct?.specs || { Architecture: "Custom Silicon", Warranty: "2 Years" },
+      specs,
       variants
     };
 
@@ -105,6 +136,30 @@ export function AdminProductForm({
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 rounded-panel border border-border glass-surface p-8">
       <h2 className="font-display text-2xl text-ink">{initialProduct ? "Edit Device" : "Create Device"}</h2>
+
+      {!initialProduct && (
+        <section className="space-y-2 rounded-xl border border-border p-4">
+          <label htmlFor="phone-record" className="block font-medium">Import phone specifications</label>
+          <a href="https://github.com/GetTechAPI/TechAPI/tree/develop/data/smartphone" target="_blank" rel="noreferrer" className="text-sm text-accent underline">Browse TechAPI phone records</a>
+          <input id="phone-record" value={record} onChange={(e) => setRecord(e.target.value)}
+            placeholder="smartphone/samsung/2025/galaxy-s25.json"
+            className="block min-h-11 w-full rounded-xl border border-border bg-transparent px-3" />
+          <Button type="button" variant="secondary" disabled={!record.trim() || importing} onClick={loadPhone}>
+            {importing ? "Importing…" : "Load specs"}
+          </Button>
+          {imported && <p role="status" className="text-sm">Specs loaded. Review the model, then enter your product photo, SKU, variant, price and stock before saving.</p>}
+          {imported && (
+            <details>
+              <summary className="cursor-pointer text-sm text-accent">Review imported specs</summary>
+              <dl className="mt-2 space-y-1 text-sm">
+                {Object.entries(specs).map(([label, value]) => (
+                  <div key={label}><dt className="inline font-medium">{label}: </dt><dd className="inline"><SpecValue label={label} value={value} /></dd></div>
+                ))}
+              </dl>
+            </details>
+          )}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -171,7 +226,7 @@ export function AdminProductForm({
             onClick={() =>
               setVariants([
                 ...variants,
-                { sku: `VLT-${Date.now()}`, colorName: "Silver", colorHex: "#D4D4D8", storage: "1TB", ram: "32GB", priceCents: 179900, stock: 10 }
+                { sku: "", colorName: "", colorHex: "#18181B", storage: null, ram: null, priceCents: 0, stock: 0 }
               ])
             }
           >
@@ -213,6 +268,10 @@ export function AdminProductForm({
             />
             <input
               type="number"
+              min={100}
+              required
+              aria-label="Price in cents"
+              title="Price in cents"
               placeholder="Price (cents)"
               value={v.priceCents}
               onChange={(e) => {
@@ -224,6 +283,10 @@ export function AdminProductForm({
             />
             <input
               type="number"
+              min={0}
+              required
+              aria-label="Stock quantity"
+              title="Stock quantity"
               placeholder="Stock"
               value={v.stock}
               onChange={(e) => {
@@ -239,7 +302,7 @@ export function AdminProductForm({
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
-      <Button type="submit" loading={loading}>
+      <Button type="submit" disabled={importing} loading={loading}>
         Save Hardware
       </Button>
     </form>

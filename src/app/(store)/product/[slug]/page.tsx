@@ -1,3 +1,4 @@
+import { SpecValue } from "@/components/product/SpecValue";
 import { cache } from "react";
 import { productImages } from "@/lib/product-images";
 import { notFound } from "next/navigation";
@@ -110,7 +111,7 @@ export default async function ProductDetailPage({ params }: Props) {
             {Object.entries(product.specs).map(([key, value]) => (
               <div key={key} className="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-muted">{key}</dt>
-                <dd className="text-sm font-medium text-ink sm:col-span-2">{value}</dd>
+                <dd className="text-sm font-medium text-ink sm:col-span-2"><SpecValue label={key} value={value} /></dd>
               </div>
             ))}
           </dl>
