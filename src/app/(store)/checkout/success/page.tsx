@@ -5,6 +5,8 @@ import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { ClearCartOnMount } from "@/components/layout/ClearCartOnMount";
 
+export const dynamic = "force-dynamic";
+
 export default async function CheckoutSuccessPage({
   searchParams
 }: {

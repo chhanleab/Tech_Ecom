@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { productImages } from "@/lib/product-images";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
@@ -8,12 +9,32 @@ import { ProductDTO } from "@/types";
 import { BRAND } from "@/config/brand";
 import { Star } from "lucide-react";
 
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return prisma.product.findMany({ select: { slug: true } });
+}
+
+const getProduct = cache(async (slug: string) => {
+  return prisma.product.findUnique({
+    where: { slug },
+    include: {
+      category: true,
+      variants: { orderBy: { priceCents: "asc" } },
+      reviews: {
+        include: { user: { select: { name: true } } },
+        orderBy: { createdAt: "desc" }
+      }
+    }
+  });
+});
+
 interface Props {
   params: { slug: string };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await prisma.product.findUnique({ where: { slug: params.slug } });
+  const product = await getProduct(params.slug);
   if (!product) return { title: "Device Not Found" };
 
   return {
@@ -28,17 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductDetailPage({ params }: Props) {
-  const productRaw = await prisma.product.findUnique({
-    where: { slug: params.slug },
-    include: {
-      category: true,
-      variants: { orderBy: { priceCents: "asc" } },
-      reviews: {
-        include: { user: { select: { name: true } } },
-        orderBy: { createdAt: "desc" }
-      }
-    }
-  });
+  const productRaw = await getProduct(params.slug);
 
   if (!productRaw) notFound();
 

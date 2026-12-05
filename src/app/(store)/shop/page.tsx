@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { productImages } from "@/lib/product-images";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -22,9 +23,28 @@ interface ShopPageProps {
   };
 }
 
+const PAGE_SIZE = 12;
+
+const getShopPage = unstable_cache(
+  (where: Prisma.ProductWhereInput, orderBy: Prisma.ProductOrderByWithRelationInput, page: number) =>
+    Promise.all([
+      prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
+      prisma.product.findMany({ distinct: ["brand"], select: { brand: true } }),
+      prisma.product.count({ where }),
+      prisma.product.findMany({
+        where,
+        include: { category: true, variants: true },
+        orderBy,
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE
+      })
+    ]),
+  ["shop-page"],
+  { revalidate: 60 }
+);
+
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const page = Math.max(1, Number(searchParams.page) || 1);
-  const pageSize = 12;
 
   const where: Prisma.ProductWhereInput = {};
   if (searchParams.category) {
@@ -47,18 +67,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   if (searchParams.sort === "rating") orderBy = { ratingAvg: "desc" };
   if (searchParams.sort === "name") orderBy = { name: "asc" };
 
-  const [categories, brandsRaw, totalCount, productsRaw] = await Promise.all([
-    prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
-    prisma.product.findMany({ distinct: ["brand"], select: { brand: true } }),
-    prisma.product.count({ where }),
-    prisma.product.findMany({
-      where,
-      include: { category: true, variants: true },
-      orderBy,
-      skip: (page - 1) * pageSize,
-      take: pageSize
-    })
-  ]);
+  const [categories, brandsRaw, totalCount, productsRaw] = await getShopPage(where, orderBy, page);
 
   let products: ProductDTO[] = productsRaw.map((p) => ({
     ...p,
@@ -71,7 +80,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     products = products.sort((a, b) => (b.variants[0]?.priceCents || 0) - (a.variants[0]?.priceCents || 0));
   }
 
-  const totalPages = Math.ceil(totalCount / pageSize);
+  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
 
   const buildUrl = (updates: Record<string, string | undefined>) => {
     const params = new URLSearchParams();

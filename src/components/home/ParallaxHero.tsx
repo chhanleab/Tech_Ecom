@@ -35,10 +35,7 @@ export function ParallaxHero() {
 
         <div className="relative z-10 flex h-full items-end p-4 sm:p-8 lg:p-12">
           <div className="grid w-full grid-cols-1 items-end gap-5 lg:grid-cols-12">
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            <div
               className="glass-dark rounded-panel p-7 text-white sm:p-10 lg:col-span-8"
             >
               <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white/90">
@@ -66,12 +63,9 @@ export function ParallaxHero() {
                   </Button>
                 </Link>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            <div
               className="hidden flex-col gap-3 lg:col-span-4 lg:flex"
             >
               <div className="glass-dark flex items-center gap-4 rounded-card p-5 text-white">
@@ -92,7 +86,7 @@ export function ParallaxHero() {
                   <p className="text-xs text-white/70">30-day studio trial and returns</p>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
