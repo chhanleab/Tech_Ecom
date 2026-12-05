@@ -15,10 +15,10 @@ interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "primary", size = "md", loading = false, disabled, children, ...props }, ref) => {
     const variants = {
-      primary: "bg-ink text-bg hover:bg-accent hover:text-white shadow-soft",
-      secondary: "bg-surface-alt text-ink hover:bg-border/80",
-      outline: "border border-border bg-transparent text-ink hover:border-ink hover:bg-surface",
-      ghost: "bg-transparent text-ink hover:bg-surface-alt"
+      primary: "btn-glow text-white hover:brightness-110",
+      secondary: "glass-surface border border-border text-ink hover:bg-white/60 dark:hover:bg-white/10",
+      outline: "border border-border bg-white/20 dark:bg-white/[0.04] backdrop-blur-md text-ink hover:border-accent hover:bg-white/50 dark:hover:bg-white/10",
+      ghost: "bg-transparent text-ink hover:bg-white/50 dark:hover:bg-white/10"
     };
 
     const sizes = {

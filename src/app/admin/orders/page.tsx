@@ -10,8 +10,8 @@ export default async function AdminOrdersPage() {
 
   return (
     <div>
-      <h2 className="font-serif text-2xl text-ink">Customer Orders ({orders.length})</h2>
-      <div className="mt-6 overflow-x-auto rounded-card border border-border bg-surface">
+      <h2 className="font-display text-2xl text-ink">Customer Orders ({orders.length})</h2>
+      <div className="mt-6 overflow-x-auto rounded-card border border-border glass-surface">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border text-xs uppercase text-muted">
             <tr>

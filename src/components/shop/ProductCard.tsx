@@ -47,7 +47,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="group flex flex-col rounded-card border border-border/70 bg-surface p-4 shadow-soft transition-shadow hover:shadow-glass"
+      className="group flex flex-col rounded-card border border-white/60 dark:border-white/15 glass-surface p-4 shadow-soft transition-shadow hover:shadow-glass"
     >
       <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-surface-alt">
         <Image
@@ -72,7 +72,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           }}
           aria-label="Toggle compare"
           className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition-colors ${
-            isCompared ? "bg-accent text-white" : "bg-surface/80 text-ink hover:bg-surface"
+            isCompared ? "bg-accent text-white" : "glass-surface text-ink hover:bg-white/50 dark:hover:bg-white/10"
           }`}
         >
           <Scale className="h-3.5 w-3.5" />
@@ -82,7 +82,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
       <div className="mt-4 flex flex-1 flex-col justify-between">
         <div>
           <div className="flex items-center justify-between text-xs text-muted">
-            <span className="uppercase tracking-wider">{product.brand}</span>
+            <span className="font-medium">{product.brand}</span>
             <span className="inline-flex items-center gap-1 text-ink font-medium">
               <Star className="h-3 w-3 fill-accent text-accent" />
               {product.ratingAvg.toFixed(1)}
@@ -133,7 +133,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
             type="button"
             onClick={handleQuickAdd}
             disabled={!variant || variant.stock <= 0}
-            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-medium text-bg transition-colors hover:bg-accent hover:text-white disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full btn-glow px-4 py-2 text-xs font-medium text-white transition-colors hover:brightness-110 disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             {variant && variant.stock > 0 ? "Cart" : "Sold out"}

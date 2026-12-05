@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Instrument_Serif } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { BRAND } from "@/config/brand";
@@ -10,17 +10,15 @@ import { Footer } from "@/components/layout/Footer";
 import { CartToast } from "@/components/ui/Toast";
 import { Providers } from "@/components/layout/Providers";
 
-const dmSans = DM_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap"
 });
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  style: ["normal", "italic"],
+const sora = Sora({
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-display",
   display: "swap"
 });
 
@@ -44,8 +42,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${dmSans.variable} ${instrumentSerif.variable}`}>
-      <body className="min-h-screen flex flex-col bg-bg text-ink">
+    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${sora.variable}`}>
+      <body className="min-h-screen flex flex-col text-ink">
+        <div className="aurora" aria-hidden="true">
+          <span className="aurora-1 animate-aurora-a" />
+          <span className="aurora-2 animate-aurora-b" />
+          <span className="aurora-3 animate-aurora-c" />
+        </div>
         <Providers>
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             <FloatingNavbar />

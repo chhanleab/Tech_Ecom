@@ -103,25 +103,25 @@ export function AdminProductForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 rounded-panel border border-border bg-surface p-8">
-      <h2 className="font-serif text-2xl text-ink">{initialProduct ? "Edit Device" : "Create Device"}</h2>
+    <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 rounded-panel border border-border glass-surface p-8">
+      <h2 className="font-display text-2xl text-ink">{initialProduct ? "Edit Device" : "Create Device"}</h2>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Product Name</label>
-          <input required value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+          <input required value={name} onChange={(e) => setName(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
         </div>
         <div>
           <label className="block text-xs font-medium text-muted mb-1">URL Slug</label>
-          <input required value={slug} onChange={(e) => setSlug(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+          <input required value={slug} onChange={(e) => setSlug(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
         </div>
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Brand</label>
-          <input required value={brand} onChange={(e) => setBrand(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+          <input required value={brand} onChange={(e) => setBrand(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
         </div>
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Category</label>
-          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm">
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm">
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
@@ -131,27 +131,27 @@ export function AdminProductForm({
 
       <div>
         <label className="block text-xs font-medium text-muted mb-1">Tagline</label>
-        <input required value={tagline} onChange={(e) => setTagline(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+        <input required value={tagline} onChange={(e) => setTagline(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
       </div>
 
       <div>
         <label className="block text-xs font-medium text-muted mb-1">Short Spec Line</label>
-        <input required value={shortSpecs} onChange={(e) => setShortSpecs(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+        <input required value={shortSpecs} onChange={(e) => setShortSpecs(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
       </div>
 
       <div>
         <label className="block text-xs font-medium text-muted mb-1">Description</label>
-        <textarea required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-bg p-3 text-sm" />
+        <textarea required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md p-3 text-sm" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Primary Image URL</label>
-          <input required value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm" />
+          <input required value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
         </div>
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Badge</label>
-          <select value={badge} onChange={(e) => setBadge(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-bg px-3 text-sm">
+          <select value={badge} onChange={(e) => setBadge(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm">
             <option value="NONE">None</option>
             <option value="NEW">New</option>
             <option value="BESTSELLER">Bestseller</option>
@@ -180,7 +180,7 @@ export function AdminProductForm({
         </div>
 
         {variants.map((v, idx) => (
-          <div key={idx} className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-bg p-4 sm:grid-cols-5">
+          <div key={idx} className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md p-4 sm:grid-cols-5">
             <input
               placeholder="SKU"
               value={v.sku}
@@ -189,7 +189,7 @@ export function AdminProductForm({
                 next[idx].sku = e.target.value;
                 setVariants(next);
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs"
+              className="h-9 rounded-lg border border-border glass-surface px-2.5 text-xs"
             />
             <input
               placeholder="Color"
@@ -199,7 +199,7 @@ export function AdminProductForm({
                 next[idx].colorName = e.target.value;
                 setVariants(next);
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs"
+              className="h-9 rounded-lg border border-border glass-surface px-2.5 text-xs"
             />
             <input
               placeholder="Storage"
@@ -209,7 +209,7 @@ export function AdminProductForm({
                 next[idx].storage = e.target.value || null;
                 setVariants(next);
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs"
+              className="h-9 rounded-lg border border-border glass-surface px-2.5 text-xs"
             />
             <input
               type="number"
@@ -220,7 +220,7 @@ export function AdminProductForm({
                 next[idx].priceCents = Number(e.target.value);
                 setVariants(next);
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs"
+              className="h-9 rounded-lg border border-border glass-surface px-2.5 text-xs"
             />
             <input
               type="number"
@@ -231,7 +231,7 @@ export function AdminProductForm({
                 next[idx].stock = Number(e.target.value);
                 setVariants(next);
               }}
-              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs"
+              className="h-9 rounded-lg border border-border glass-surface px-2.5 text-xs"
             />
           </div>
         ))}

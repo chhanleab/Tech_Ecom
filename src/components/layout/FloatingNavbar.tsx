@@ -42,8 +42,8 @@ export function FloatingNavbar() {
           className={cn(
             "pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-4 sm:px-6 transition-all duration-300",
             scrolled
-              ? "bg-surface/80 backdrop-blur-xl border border-border/80 shadow-glass"
-              : "bg-surface/65 backdrop-blur-md border border-border/40"
+              ? "glass"
+              : "glass-surface border border-white/50 dark:border-white/15"
           )}
         >
           {/* Left Links */}
@@ -63,7 +63,7 @@ export function FloatingNavbar() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle menu"
-            className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-surface-alt"
+            className="flex md:hidden h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-white/50 dark:hover:bg-white/10"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -71,7 +71,7 @@ export function FloatingNavbar() {
           {/* Center Wordmark */}
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 font-serif text-xl sm:text-2xl tracking-wide text-ink select-none"
+            className="inline-flex items-center gap-1.5 font-display text-xl sm:text-2xl font-semibold text-ink select-none"
           >
             <Image src="/thynet-logo.png" alt="" width={32} height={32} className="h-7 w-7 shrink-0 rounded-md sm:h-8 sm:w-8" />
             {BRAND.name}
@@ -83,7 +83,7 @@ export function FloatingNavbar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search devices"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-alt"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -93,7 +93,7 @@ export function FloatingNavbar() {
             <Link
               href="/account"
               aria-label="Account"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-alt"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-white/50 dark:hover:bg-white/10"
             >
               <User className="h-4 w-4" />
             </Link>
@@ -102,7 +102,7 @@ export function FloatingNavbar() {
               type="button"
               onClick={openDrawer}
               aria-label="Open shopping bag"
-              className="relative flex h-9 items-center gap-1.5 rounded-full bg-ink px-3.5 text-bg transition-colors hover:bg-accent hover:text-white"
+              className="relative flex h-9 items-center gap-1.5 rounded-full btn-glow px-3.5 text-white transition-colors hover:brightness-110"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="text-xs font-semibold tabular-nums">
@@ -114,14 +114,14 @@ export function FloatingNavbar() {
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="pointer-events-auto mx-auto mt-2 max-w-6xl rounded-panel border border-border bg-surface/95 p-5 shadow-glass backdrop-blur-xl md:hidden">
+          <div className="pointer-events-auto mx-auto mt-2 max-w-6xl glass-strong rounded-panel p-5 md:hidden">
             <div className="flex flex-col gap-3">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2 text-base font-medium text-ink hover:bg-surface-alt"
+                  className="rounded-xl px-3 py-2 text-base font-medium text-ink hover:bg-white/50 dark:hover:bg-white/10"
                 >
                   {link.label}
                 </Link>

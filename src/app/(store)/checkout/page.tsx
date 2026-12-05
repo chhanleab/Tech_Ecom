@@ -74,7 +74,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-36 pb-24 text-center">
-        <h1 className="font-serif text-4xl text-ink">Your bag is empty</h1>
+        <h1 className="font-display text-4xl text-ink">Your bag is empty</h1>
         <p className="mt-3 text-muted">Add hardware to your bag before checking out.</p>
         <Link href="/shop" className="mt-8 inline-block">
           <Button>Return to Catalog</Button>
@@ -88,14 +88,14 @@ export default function CheckoutPage() {
       <Link href="/shop" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink">
         <ArrowLeft className="h-3.5 w-3.5" /> Continue Shopping
       </Link>
-      <h1 className="mt-3 font-serif text-4xl sm:text-5xl text-ink">
+      <h1 className="mt-3 font-display text-4xl sm:text-5xl text-ink">
         Secure <em>Checkout</em>
       </h1>
 
       <form onSubmit={handleCheckout} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
-          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-5">
-            <h2 className="font-serif text-2xl text-ink">Delivery Details</h2>
+          <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-5">
+            <h2 className="font-display text-2xl text-ink">Delivery Details</h2>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -104,7 +104,7 @@ export default function CheckoutPage() {
                   required
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -114,7 +114,7 @@ export default function CheckoutPage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
@@ -125,7 +125,7 @@ export default function CheckoutPage() {
                 required
                 value={form.line1}
                 onChange={(e) => setForm({ ...form, line1: e.target.value })}
-                className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -136,7 +136,7 @@ export default function CheckoutPage() {
                   required
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -145,7 +145,7 @@ export default function CheckoutPage() {
                   required
                   value={form.state}
                   onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
@@ -154,21 +154,21 @@ export default function CheckoutPage() {
                   required
                   value={form.postalCode}
                   onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Shipping Method */}
-          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-4">
-            <h2 className="font-serif text-2xl text-ink">Courier Speed</h2>
+          <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-4">
+            <h2 className="font-display text-2xl text-ink">Courier Speed</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setShippingMethod("standard")}
                 className={`rounded-2xl border p-4 text-left transition-all ${
-                  shippingMethod === "standard" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-bg"
+                  shippingMethod === "standard" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md"
                 }`}
               >
                 <div className="flex justify-between font-medium text-sm text-ink">
@@ -182,7 +182,7 @@ export default function CheckoutPage() {
                 type="button"
                 onClick={() => setShippingMethod("express")}
                 className={`rounded-2xl border p-4 text-left transition-all ${
-                  shippingMethod === "express" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-bg"
+                  shippingMethod === "express" ? "border-accent bg-accent/5 ring-1 ring-accent" : "border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md"
                 }`}
               >
                 <div className="flex justify-between font-medium text-sm text-ink">
@@ -197,8 +197,8 @@ export default function CheckoutPage() {
 
         {/* Summary */}
         <div className="lg:col-span-5">
-          <div className="rounded-panel border border-border bg-surface p-6 sm:p-8 space-y-6">
-            <h2 className="font-serif text-2xl text-ink">Order Summary</h2>
+          <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-6">
+            <h2 className="font-display text-2xl text-ink">Order Summary</h2>
 
             <ul className="divide-y divide-border">
               {items.map((item) => (

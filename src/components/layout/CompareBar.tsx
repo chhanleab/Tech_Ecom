@@ -10,7 +10,7 @@ export function CompareBar() {
   if (products.length === 0) return null;
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 w-[92%] max-w-3xl rounded-full border border-border bg-surface/95 px-5 py-3 shadow-glass backdrop-blur-xl">
+    <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 w-[92%] max-w-3xl rounded-full glass px-5 py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <Scale className="h-4 w-4 text-accent shrink-0" />

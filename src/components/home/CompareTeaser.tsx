@@ -5,13 +5,13 @@ import { Button } from "@/components/ui/Button";
 export function CompareTeaser() {
   return (
     <section className="mx-auto max-w-7xl px-6 py-16">
-      <div className="rounded-panel border border-border bg-surface p-8 sm:p-14 shadow-soft">
+      <div className="rounded-panel border border-border glass-surface p-8 sm:p-14 shadow-soft">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            <span className="inline-flex items-center gap-2 chip">
               <Scale className="h-3.5 w-3.5" /> Side-by-Side Matrix
             </span>
-            <h2 className="mt-3 font-serif text-3xl sm:text-5xl text-ink">
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl text-ink">
               Decide with <em>Clarity</em>
             </h2>
             <p className="mt-4 text-base text-muted leading-relaxed">
@@ -24,7 +24,7 @@ export function CompareTeaser() {
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-bg p-6">
+          <div className="overflow-hidden rounded-2xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md p-6">
             <div className="grid grid-cols-3 gap-4 border-b border-border pb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               <div>Metric</div>
               <div className="text-ink">AetherBook Pro 16</div>

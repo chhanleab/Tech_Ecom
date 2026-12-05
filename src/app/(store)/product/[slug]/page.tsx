@@ -91,10 +91,10 @@ export default async function ProductDetailPage({ params }: Props) {
 
       {/* Technical Specifications */}
       <section className="mt-20 border-t border-border pt-16">
-        <h2 className="font-serif text-3xl text-ink">
+        <h2 className="font-display text-3xl text-ink">
           Technical <em>Specifications</em>
         </h2>
-        <div className="mt-8 overflow-hidden rounded-card border border-border bg-surface">
+        <div className="mt-8 overflow-hidden rounded-card border border-border glass-surface">
           <dl className="divide-y divide-border">
             {Object.entries(product.specs).map(([key, value]) => (
               <div key={key} className="grid grid-cols-1 gap-2 px-6 py-4 sm:grid-cols-3">
@@ -108,12 +108,12 @@ export default async function ProductDetailPage({ params }: Props) {
 
       {/* Customer Reviews */}
       <section className="mt-20 border-t border-border pt-16">
-        <h2 className="font-serif text-3xl text-ink">
+        <h2 className="font-display text-3xl text-ink">
           Owner <em>Reviews</em> ({productRaw.reviews.length})
         </h2>
         <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
           {productRaw.reviews.map((rev) => (
-            <div key={rev.id} className="rounded-card border border-border bg-surface p-6">
+            <div key={rev.id} className="rounded-card border border-border glass-surface p-6">
               <div className="flex items-center justify-between">
                 <div className="flex gap-1 text-accent">
                   {Array.from({ length: rev.rating }).map((_, i) => (
@@ -133,7 +133,7 @@ export default async function ProductDetailPage({ params }: Props) {
       {/* Related Devices */}
       {related.length > 0 && (
         <section className="mt-20 border-t border-border pt-16">
-          <h2 className="font-serif text-3xl text-ink">
+          <h2 className="font-display text-3xl text-ink">
             Companion <em>Hardware</em>
           </h2>
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

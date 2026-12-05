@@ -48,7 +48,7 @@ function Word({
   return (
     <motion.span
       style={{ opacity }}
-      className={italic ? "italic text-accent" : "text-ink"}
+      className={italic ? "text-accent" : "text-ink"}
     >
       {word}{" "}
     </motion.span>
@@ -65,17 +65,17 @@ export function ScrollStory() {
 
   return (
     <section ref={containerRef} className="mx-auto max-w-7xl px-6 py-16">
-      <div className="overflow-hidden rounded-panel border border-border bg-surface p-8 sm:p-14 lg:p-20 shadow-soft">
+      <div className="overflow-hidden rounded-panel border border-border glass-surface p-8 sm:p-14 lg:p-20 shadow-soft">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-muted">The Manifesto</span>
-            <p className="mt-6 font-serif text-3xl sm:text-4xl lg:text-5xl leading-[1.22]">
+            <span className="chip">The Manifesto</span>
+            <p className="mt-6 font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.22]">
               {STORY_WORDS.map((item, i) => {
                 const start = i / STORY_WORDS.length;
                 const end = start + 1 / STORY_WORDS.length;
                 if (prefersReduced) {
                   return (
-                    <span key={i} className={item.italic ? "italic text-accent" : "text-ink"}>
+                    <span key={i} className={item.italic ? "text-accent" : "text-ink"}>
                       {item.text}{" "}
                     </span>
                   );

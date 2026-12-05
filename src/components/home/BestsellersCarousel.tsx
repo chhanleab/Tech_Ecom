@@ -16,8 +16,8 @@ export function BestsellersCarousel({ products }: { products: ProductDTO[] }) {
     <section className="mx-auto max-w-7xl px-6 py-24">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Curated Selection</span>
-          <h2 className="mt-2 font-serif text-3xl sm:text-5xl text-ink">
+          <span className="chip">Curated Selection</span>
+          <h2 className="mt-2 font-display text-3xl sm:text-5xl text-ink">
             Studio icons, bestselling <em>Gear</em>
           </h2>
         </div>
@@ -27,7 +27,7 @@ export function BestsellersCarousel({ products }: { products: ProductDTO[] }) {
             type="button"
             onClick={() => scrollBy(-380)}
             aria-label="Scroll left"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-ink"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border glass-surface text-ink transition-colors hover:border-accent"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -35,7 +35,7 @@ export function BestsellersCarousel({ products }: { products: ProductDTO[] }) {
             type="button"
             onClick={() => scrollBy(380)}
             aria-label="Scroll right"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors hover:border-ink"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border glass-surface text-ink transition-colors hover:border-accent"
           >
             <ChevronRight className="h-5 w-5" />
           </button>

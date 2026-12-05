@@ -20,7 +20,7 @@ export function OrderStatusSelect({ orderId, currentStatus }: { orderId: string;
     <select
       value={status}
       onChange={(e) => handleChange(e.target.value)}
-      className="h-9 rounded-full border border-border bg-bg px-3 text-xs font-medium text-ink"
+      className="h-9 rounded-full border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-xs font-medium text-ink"
     >
       {STATUSES.map((s) => (
         <option key={s} value={s}>{s}</option>

@@ -24,7 +24,7 @@ export default async function CheckoutSuccessPage({
         <CheckCircle2 className="h-8 w-8" />
       </div>
 
-      <h1 className="mt-6 font-serif text-4xl sm:text-5xl text-ink">
+      <h1 className="mt-6 font-display text-4xl sm:text-5xl text-ink">
         Order <em>Confirmed</em>
       </h1>
       <p className="mt-3 text-base text-muted">
@@ -32,7 +32,7 @@ export default async function CheckoutSuccessPage({
       </p>
 
       {order && (
-        <div className="mt-10 rounded-panel border border-border bg-surface p-8 text-left">
+        <div className="mt-10 rounded-panel border border-border glass-surface p-8 text-left">
           <div className="flex justify-between border-b border-border pb-4 text-sm">
             <span className="text-muted">Order Reference</span>
             <span className="font-semibold text-ink">{order.orderNumber}</span>

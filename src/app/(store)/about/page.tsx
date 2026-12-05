@@ -10,8 +10,8 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-5xl px-6 pt-32 pb-24">
-      <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Studio Manifesto</span>
-      <h1 className="mt-3 font-serif text-4xl sm:text-6xl text-ink leading-[1.08]">
+      <span className="chip">Studio Manifesto</span>
+      <h1 className="mt-3 font-display text-4xl sm:text-6xl text-ink leading-[1.08]">
         Architecture for the <em>Desktop</em> &amp; Pocket.
       </h1>
       <p className="mt-6 text-lg leading-relaxed text-muted">
@@ -29,19 +29,19 @@ export default function AboutPage() {
 
       <div className="mt-16 grid grid-cols-1 gap-10 sm:grid-cols-3">
         <div>
-          <h2 className="font-serif text-2xl text-ink">01. Thermal Silence</h2>
+          <h2 className="font-display text-2xl text-ink">01. Thermal Silence</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Sustained throughput without fan whine. Every workstation and dock in our catalog is benchmarked in an anechoic chamber.
           </p>
         </div>
         <div>
-          <h2 className="font-serif text-2xl text-ink">02. Serviceable Longevity</h2>
+          <h2 className="font-display text-2xl text-ink">02. Serviceable Longevity</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Standardized Torx fasteners, modular batteries, and open-standard USB-C / Thunderbolt 5 power delivery.
           </p>
         </div>
         <div>
-          <h2 className="font-serif text-2xl text-ink">03. Reference Calibration</h2>
+          <h2 className="font-display text-2xl text-ink">03. Reference Calibration</h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Factory Delta-E &lt; 1 displays and neutral acoustic frequency curves out of the box—no artificial saturation.
           </p>

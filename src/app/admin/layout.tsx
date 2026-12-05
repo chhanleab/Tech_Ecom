@@ -12,17 +12,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="mx-auto max-w-7xl px-6 pt-28 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Operations</span>
-          <h1 className="font-serif text-3xl text-ink">ThyNet Admin Console</h1>
+          <span className="chip">Operations</span>
+          <h1 className="font-display text-3xl text-ink">ThyNet Admin Console</h1>
         </div>
         <nav className="flex gap-2">
-          <Link href="/admin" className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium hover:border-ink">
+          <Link href="/admin" className="inline-flex items-center gap-2 rounded-full border border-border glass-surface px-4 py-2 text-xs font-medium hover:border-accent">
             <LayoutDashboard className="h-3.5 w-3.5" /> Overview
           </Link>
-          <Link href="/admin/products" className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium hover:border-ink">
+          <Link href="/admin/products" className="inline-flex items-center gap-2 rounded-full border border-border glass-surface px-4 py-2 text-xs font-medium hover:border-accent">
             <Package className="h-3.5 w-3.5" /> Products &amp; Stock
           </Link>
-          <Link href="/admin/orders" className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-xs font-medium hover:border-ink">
+          <Link href="/admin/orders" className="inline-flex items-center gap-2 rounded-full border border-border glass-surface px-4 py-2 text-xs font-medium hover:border-accent">
             <ShoppingCart className="h-3.5 w-3.5" /> Orders
           </Link>
         </nav>

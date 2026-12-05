@@ -12,13 +12,13 @@ export default async function AdminProductsPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-2xl text-ink">Catalog &amp; Inventory ({products.length})</h2>
+        <h2 className="font-display text-2xl text-ink">Catalog &amp; Inventory ({products.length})</h2>
         <Link href="/admin/products/new">
           <Button size="sm">+ New Product</Button>
         </Link>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-card border border-border bg-surface">
+      <div className="mt-6 overflow-x-auto rounded-card border border-border glass-surface">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-border text-xs uppercase text-muted">
             <tr>

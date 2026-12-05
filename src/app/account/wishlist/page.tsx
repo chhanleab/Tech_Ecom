@@ -22,7 +22,7 @@ export default async function WishlistPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 pt-32 pb-24">
-      <h1 className="font-serif text-4xl text-ink">
+      <h1 className="font-display text-4xl text-ink">
         Saved <em>Hardware</em>
       </h1>
       {products.length === 0 ? (

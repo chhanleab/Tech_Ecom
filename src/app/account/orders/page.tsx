@@ -17,7 +17,7 @@ export default async function AccountOrdersPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 pt-32 pb-24">
-      <h1 className="font-serif text-4xl text-ink">
+      <h1 className="font-display text-4xl text-ink">
         Order <em>History</em>
       </h1>
 
@@ -26,7 +26,7 @@ export default async function AccountOrdersPage() {
       ) : (
         <div className="mt-8 space-y-6">
           {orders.map((order) => (
-            <div key={order.id} className="rounded-card border border-border bg-surface p-6">
+            <div key={order.id} className="rounded-card border border-border glass-surface p-6">
               <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
                 <div>
                   <div className="font-semibold text-ink">{order.orderNumber}</div>

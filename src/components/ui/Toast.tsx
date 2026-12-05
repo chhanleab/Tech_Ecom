@@ -19,7 +19,7 @@ export function CartToast() {
           transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-full border border-border bg-surface/95 px-5 py-3 shadow-glass backdrop-blur-xl"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-full glass px-5 py-3"
         >
           <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
           <span className="text-sm font-medium text-ink">{toastMessage}</span>

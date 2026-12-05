@@ -86,8 +86,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     <div className="mx-auto max-w-7xl px-6 pt-32 pb-20">
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-8 md:flex-row md:items-end">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Catalog</span>
-          <h1 className="mt-2 font-serif text-4xl sm:text-6xl text-ink">
+          <span className="chip">Catalog</span>
+          <h1 className="mt-2 font-display text-4xl sm:text-6xl text-ink">
             Precision <em>Hardware</em>
           </h1>
         </div>
@@ -103,7 +103,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               <Link
                 href={buildUrl({ category: undefined })}
                 className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                  !searchParams.category ? "bg-ink text-bg font-medium" : "text-muted hover:text-ink"
+                  !searchParams.category ? "btn-glow text-white font-medium" : "text-muted hover:text-ink"
                 }`}
               >
                 All Categories
@@ -113,7 +113,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                   key={c.id}
                   href={buildUrl({ category: c.slug })}
                   className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                    searchParams.category === c.slug ? "bg-ink text-bg font-medium" : "text-muted hover:text-ink"
+                    searchParams.category === c.slug ? "btn-glow text-white font-medium" : "text-muted hover:text-ink"
                   }`}
                 >
                   {c.name}
@@ -134,7 +134,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     className={`rounded-full border px-3.5 py-1 text-xs font-medium transition-colors ${
                       active
                         ? "border-accent bg-accent text-white"
-                        : "border-border bg-surface text-ink hover:border-ink"
+                        : "border-border glass-surface text-ink hover:border-accent"
                     }`}
                   >
                     {brand}
@@ -154,7 +154,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     key={price}
                     href={buildUrl({ maxPrice: active ? undefined : price })}
                     className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                      active ? "border-ink bg-ink text-bg" : "border-border bg-surface text-muted hover:text-ink"
+                      active ? "border-ink btn-glow text-white" : "border-border glass-surface text-muted hover:text-ink"
                     }`}
                   >
                     Under ${price}
@@ -172,7 +172,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                 className={`inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-medium ${
                   searchParams.inStock === "true"
                     ? "border-accent bg-accent/10 text-accent"
-                    : "border-border bg-surface text-muted hover:text-ink"
+                    : "border-border glass-surface text-muted hover:text-ink"
                 }`}
               >
                 {searchParams.inStock === "true" ? "✓ In Stock Only" : "Show In Stock Only"}
@@ -213,10 +213,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </div>
 
           {products.length === 0 ? (
-            <div className="rounded-panel border border-border bg-surface p-16 text-center">
-              <h3 className="font-serif text-2xl text-ink">No matching hardware</h3>
+            <div className="rounded-panel border border-border glass-surface p-16 text-center">
+              <h3 className="font-display text-2xl text-ink">No matching hardware</h3>
               <p className="mt-2 text-sm text-muted">Try widening your price ceiling or clearing category filters.</p>
-              <Link href="/shop" className="mt-6 inline-block rounded-full bg-ink px-6 py-2.5 text-sm text-bg">
+              <Link href="/shop" className="mt-6 inline-block rounded-full btn-glow px-6 py-2.5 text-sm text-white">
                 View All Products
               </Link>
             </div>
@@ -239,8 +239,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     href={buildUrl({ page: String(pageNum) })}
                     className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium ${
                       pageNum === page
-                        ? "bg-ink text-bg"
-                        : "border border-border bg-surface text-ink hover:border-ink"
+                        ? "btn-glow text-white"
+                        : "border border-border glass-surface text-ink hover:border-accent"
                     }`}
                   >
                     {pageNum}

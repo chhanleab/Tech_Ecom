@@ -19,22 +19,22 @@ export default async function AdminOverviewPage() {
   return (
     <div className="space-y-10">
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <div className="rounded-card border border-border bg-surface p-6">
+        <div className="rounded-card border border-border glass-surface p-6">
           <div className="text-xs uppercase tracking-wider text-muted">Gross Revenue</div>
-          <div className="mt-2 font-serif text-4xl text-ink">{formatPrice(grossRevenue)}</div>
+          <div className="mt-2 font-display text-4xl text-ink">{formatPrice(grossRevenue)}</div>
         </div>
-        <div className="rounded-card border border-border bg-surface p-6">
+        <div className="rounded-card border border-border glass-surface p-6">
           <div className="text-xs uppercase tracking-wider text-muted">Total Orders</div>
-          <div className="mt-2 font-serif text-4xl text-ink">{orders.length}</div>
+          <div className="mt-2 font-display text-4xl text-ink">{orders.length}</div>
         </div>
-        <div className="rounded-card border border-border bg-surface p-6">
+        <div className="rounded-card border border-border glass-surface p-6">
           <div className="text-xs uppercase tracking-wider text-muted">Active SKUs</div>
-          <div className="mt-2 font-serif text-4xl text-ink">{productCount}</div>
+          <div className="mt-2 font-display text-4xl text-ink">{productCount}</div>
         </div>
       </div>
 
-      <div className="rounded-card border border-border bg-surface p-6">
-        <h2 className="font-serif text-2xl text-ink">Low Stock Alerts (&le; 8 units)</h2>
+      <div className="rounded-card border border-border glass-surface p-6">
+        <h2 className="font-display text-2xl text-ink">Low Stock Alerts (&le; 8 units)</h2>
         <div className="mt-4 divide-y divide-border text-sm">
           {lowStockVariants.map((v) => (
             <div key={v.id} className="flex items-center justify-between py-3">

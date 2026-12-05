@@ -89,7 +89,7 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
           </span>
         </div>
 
-        <h1 className="mt-3 font-serif text-4xl sm:text-5xl text-ink">{product.name}</h1>
+        <h1 className="mt-3 font-display text-4xl sm:text-5xl text-ink">{product.name}</h1>
         <p className="mt-3 text-base text-muted leading-relaxed">{product.tagline}</p>
 
         <div className="mt-6 flex items-baseline gap-3">
@@ -119,7 +119,7 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
                 className={`flex items-center justify-between rounded-2xl border p-4 text-left transition-all ${
                   idx === selectedVariantIdx
                     ? "border-accent bg-accent/5 ring-1 ring-accent"
-                    : "border-border bg-surface hover:border-ink/40"
+                    : "border-border glass-surface hover:border-accent/40"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -160,7 +160,7 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
 
         <p className="mt-6 text-sm leading-relaxed text-muted">{product.description}</p>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border bg-surface p-4 text-xs text-muted">
+        <div className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border glass-surface p-4 text-xs text-muted">
           <div className="flex items-center gap-2.5">
             <Truck className="h-4 w-4 text-accent shrink-0" />
             <span>Free insured courier over $150</span>

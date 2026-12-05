@@ -21,7 +21,7 @@ export default function ComparePage() {
           <Link href="/shop" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink">
             <ArrowLeft className="h-3.5 w-3.5" /> Back to Catalog
           </Link>
-          <h1 className="mt-2 font-serif text-4xl sm:text-5xl text-ink">
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl text-ink">
             Side-by-Side <em>Comparison</em>
           </h1>
         </div>
@@ -33,8 +33,8 @@ export default function ComparePage() {
       </div>
 
       {products.length === 0 ? (
-        <div className="mt-12 rounded-panel border border-border bg-surface p-16 text-center">
-          <h2 className="font-serif text-2xl text-ink">No devices pinned for comparison</h2>
+        <div className="mt-12 rounded-panel border border-border glass-surface p-16 text-center">
+          <h2 className="font-display text-2xl text-ink">No devices pinned for comparison</h2>
           <p className="mt-2 text-sm text-muted">
             Click the scale icon on any product card in the catalog to pin up to 4 devices here.
           </p>
@@ -43,7 +43,7 @@ export default function ComparePage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-10 overflow-x-auto rounded-panel border border-border bg-surface">
+        <div className="mt-10 overflow-x-auto rounded-panel border border-border glass-surface">
           <table className="w-full min-w-[700px] border-collapse text-left">
             <thead>
               <tr className="border-b border-border">
@@ -55,13 +55,13 @@ export default function ComparePage() {
                       <button
                         onClick={() => removeProduct(product.id)}
                         aria-label="Remove from compare"
-                        className="absolute right-2 top-2 rounded-full bg-surface/90 p-1.5 text-ink hover:bg-surface"
+                        className="absolute right-2 top-2 rounded-full glass-surface p-1.5 text-ink hover:bg-white/50 dark:hover:bg-white/10"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
                     </div>
                     <div className="mt-4 text-xs uppercase tracking-wider text-muted">{product.brand}</div>
-                    <Link href={`/product/${product.slug}`} className="mt-1 block font-serif text-xl text-ink hover:text-accent">
+                    <Link href={`/product/${product.slug}`} className="mt-1 block font-display text-xl text-ink hover:text-accent">
                       {product.name}
                     </Link>
                     <div className="mt-1 text-sm font-semibold text-accent">

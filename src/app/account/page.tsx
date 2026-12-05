@@ -18,8 +18,8 @@ export default function AccountPage() {
   if (!session) {
     return (
       <div className="mx-auto max-w-md px-6 pt-36 pb-24">
-        <div className="rounded-panel border border-border bg-surface p-8 shadow-soft">
-          <h1 className="font-serif text-3xl text-ink">
+        <div className="rounded-panel border border-border glass-surface p-8 shadow-soft">
+          <h1 className="font-display text-3xl text-ink">
             Member <em>Sign In</em>
           </h1>
           <p className="mt-2 text-sm text-muted">
@@ -45,7 +45,7 @@ export default function AccountPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.com"
-                className="h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-ink focus:border-accent focus:outline-none"
+                className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-sm text-ink focus:border-accent focus:outline-none"
               />
               <Button type="submit" className="w-full">
                 Continue with Email Link
@@ -70,7 +70,7 @@ export default function AccountPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-8">
         <div>
           <span className="text-xs uppercase tracking-[0.2em] text-accent">Member Portal</span>
-          <h1 className="mt-2 font-serif text-4xl text-ink">{session.user?.name || session.user?.email}</h1>
+          <h1 className="mt-2 font-display text-4xl text-ink">{session.user?.name || session.user?.email}</h1>
           <p className="text-sm text-muted">{session.user?.email}</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => signOut({ callbackUrl: "/" })}>
@@ -79,22 +79,22 @@ export default function AccountPage() {
       </div>
 
       <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-3">
-        <Link href="/account/orders" className="rounded-card border border-border bg-surface p-6 hover:border-ink transition-colors">
+        <Link href="/account/orders" className="rounded-card border border-border glass-surface p-6 hover:border-accent transition-colors">
           <Package className="h-6 w-6 text-accent" />
-          <h2 className="mt-4 font-serif text-2xl text-ink">Order History</h2>
+          <h2 className="mt-4 font-display text-2xl text-ink">Order History</h2>
           <p className="mt-1 text-sm text-muted">Track shipments and view receipts.</p>
         </Link>
 
-        <Link href="/account/wishlist" className="rounded-card border border-border bg-surface p-6 hover:border-ink transition-colors">
+        <Link href="/account/wishlist" className="rounded-card border border-border glass-surface p-6 hover:border-accent transition-colors">
           <Heart className="h-6 w-6 text-accent" />
-          <h2 className="mt-4 font-serif text-2xl text-ink">Saved Hardware</h2>
+          <h2 className="mt-4 font-display text-2xl text-ink">Saved Hardware</h2>
           <p className="mt-1 text-sm text-muted">Your bookmarked configurations.</p>
         </Link>
 
         {isAdmin && (
           <Link href="/admin" className="rounded-card border border-accent/40 bg-accent/5 p-6 hover:border-accent transition-colors">
             <Shield className="h-6 w-6 text-accent" />
-            <h2 className="mt-4 font-serif text-2xl text-ink">Admin Console</h2>
+            <h2 className="mt-4 font-display text-2xl text-ink">Admin Console</h2>
             <p className="mt-1 text-sm text-muted">Manage inventory, orders, and analytics.</p>
           </Link>
         )}

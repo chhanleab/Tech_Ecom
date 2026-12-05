@@ -100,13 +100,13 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-ink/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-[rgb(5_9_26/0.5)] backdrop-blur-md"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -12 }}
-            className="relative z-10 w-full max-w-2xl overflow-hidden rounded-panel border border-border bg-surface shadow-glass"
+            className="relative z-10 w-full max-w-2xl glass-strong overflow-hidden rounded-panel"
           >
             <div className="flex items-center gap-3 border-b border-border px-5 py-4">
               <Search className="h-5 w-5 text-muted" />
@@ -145,7 +145,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={`flex w-full items-center gap-4 rounded-2xl p-3 text-left transition-colors ${
-                    idx === activeIndex ? "bg-surface-alt" : "hover:bg-surface-alt/60"
+                    idx === activeIndex ? "bg-surface-alt" : "hover:bg-white/40 dark:hover:bg-white/10"
                   }`}
                 >
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-surface-alt">
