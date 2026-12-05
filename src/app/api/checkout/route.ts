@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
     // Fetch authoritative variant prices and stock from the database
     const variantIds = items.map((i) => i.variantId);
     const dbVariants = await prisma.variant.findMany({
-      where: { id: { in: variantIds } },
+      where: { id: { in: variantIds }, product: publicCatalog },
       include: { product: true }
     });
 

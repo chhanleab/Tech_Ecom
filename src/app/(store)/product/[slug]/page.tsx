@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { SpecValue } from "@/components/product/SpecValue";
 import { cache } from "react";
 import { productImages } from "@/lib/product-images";
@@ -13,12 +14,12 @@ import { Star } from "lucide-react";
 export const revalidate = 60;
 
 export async function generateStaticParams() {
-  return prisma.product.findMany({ select: { slug: true } });
+  return prisma.product.findMany({ where: publicCatalog, select: { slug: true } });
 }
 
 const getProduct = cache(async (slug: string) => {
   return prisma.product.findUnique({
-    where: { slug },
+    where: { slug, AND: [publicCatalog] },
     include: {
       category: true,
       variants: { orderBy: { priceCents: "asc" } },
@@ -55,7 +56,7 @@ export default async function ProductDetailPage({ params }: Props) {
   if (!productRaw) notFound();
 
   const relatedRaw = await prisma.product.findMany({
-    where: { categoryId: productRaw.categoryId, id: { not: productRaw.id } },
+    where: { ...publicCatalog, categoryId: productRaw.categoryId, id: { not: productRaw.id } },
     include: { category: true, variants: true },
     take: 4
   });
@@ -77,19 +78,19 @@ export default async function ProductDetailPage({ params }: Props) {
     image: product.images,
     description: product.description,
     brand: { "@type": "Brand", name: product.brand },
-    aggregateRating: {
+    aggregateRating: product.reviewCount ? {
       "@type": "AggregateRating",
       ratingValue: product.ratingAvg,
       reviewCount: product.reviewCount
-    },
-    offers: {
+    } : undefined,
+    offers: product.variants.length ? {
       "@type": "AggregateOffer",
       priceCurrency: BRAND.currency,
       lowPrice: ((product.variants[0]?.priceCents || 0) / 100).toFixed(2),
       availability: product.variants.some((v) => v.stock > 0)
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock"
-    }
+    } : undefined
   };
 
   return (

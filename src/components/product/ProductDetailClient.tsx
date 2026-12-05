@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ShoppingBag, Check, Scale, ShieldCheck, Truck, Star } from "lucide-react";
+import { ShoppingBag, Check, Scale, Star } from "lucide-react";
 import { ProductDTO } from "@/types";
 import { formatBadgeLabel, formatPrice, formatVariantLabel } from "@/lib/utils";
 import { useCartStore } from "@/store/useCartStore";
@@ -50,7 +50,7 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
             alt={product.name}
             fill
             priority
-            className={`object-cover transition-transform duration-500 ${zoomed ? "scale-150 cursor-zoom-out" : "scale-100"}`}
+            className={`object-contain transition-transform duration-500 ${zoomed ? "scale-150 cursor-zoom-out" : "scale-100"}`}
           />
           {badgeLabel && (
             <div className="absolute left-5 top-5">
@@ -83,10 +83,10 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
       <div className="lg:col-span-5">
         <div className="flex items-center justify-between text-xs uppercase tracking-[0.2em] text-muted">
           <span>{product.brand} · {product.category.name}</span>
-          <span className="inline-flex items-center gap-1 text-ink font-semibold">
+          {product.reviewCount > 0 && <span className="inline-flex items-center gap-1 text-ink font-semibold">
             <Star className="h-3.5 w-3.5 fill-accent text-accent" />
             {product.ratingAvg.toFixed(1)} ({product.reviewCount})
-          </span>
+          </span>}
         </div>
 
         <h1 className="mt-3 font-display text-4xl sm:text-5xl text-ink">{product.name}</h1>
@@ -94,19 +94,19 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
 
         <div className="mt-6 flex items-baseline gap-3">
           <span className="text-3xl font-semibold text-ink">
-            {variant ? formatPrice(variant.priceCents) : ""}
+            {variant ? formatPrice(variant.priceCents) : "Price pending"}
           </span>
           {variant && variant.stock > 0 ? (
             <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
               <Check className="h-3.5 w-3.5" /> In stock ({variant.stock} ready to ship)
             </span>
           ) : (
-            <span className="text-xs font-medium text-red-600">Out of stock</span>
+            <span className="text-xs font-medium text-red-600">{variant ? "Out of stock" : "Availability unconfirmed"}</span>
           )}
         </div>
 
         {/* Variant Selector */}
-        <div className="mt-8 space-y-4 border-t border-border pt-6">
+        {variant && <div className="mt-8 space-y-4 border-t border-border pt-6">
           <div className="text-xs font-semibold uppercase tracking-wider text-ink">
             Configuration: <span className="text-muted font-normal">{variant ? formatVariantLabel(variant) : ""}</span>
           </div>
@@ -136,10 +136,10 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         <div className="mt-8 flex gap-3">
-          <Button
+          {variant && <Button
             size="lg"
             onClick={handleAddToCart}
             disabled={!variant || variant.stock <= 0}
@@ -147,7 +147,7 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
           >
             <ShoppingBag className="h-4 w-4" />
             {variant && variant.stock > 0 ? "Add to Bag" : "Out of Stock"}
-          </Button>
+          </Button>}
           <Button
             size="lg"
             variant={isCompared ? "secondary" : "outline"}
@@ -159,17 +159,6 @@ export function ProductDetailClient({ product }: { product: ProductDTO }) {
         </div>
 
         <p className="mt-6 text-sm leading-relaxed text-muted">{product.description}</p>
-
-        <div className="mt-8 grid grid-cols-2 gap-4 rounded-2xl border border-border glass-surface p-4 text-xs text-muted">
-          <div className="flex items-center gap-2.5">
-            <Truck className="h-4 w-4 text-accent shrink-0" />
-            <span>Free insured courier over $150</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="h-4 w-4 text-accent shrink-0" />
-            <span>2-year ThyNet Care warranty</span>
-          </div>
-        </div>
       </div>
     </div>
   );

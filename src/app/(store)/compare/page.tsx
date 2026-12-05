@@ -66,7 +66,7 @@ export default function ComparePage() {
                       {product.name}
                     </Link>
                     <div className="mt-1 text-sm font-semibold text-accent">
-                      From {formatPrice(product.variants[0]?.priceCents || 0)}
+                      {product.variants[0] ? `From ${formatPrice(product.variants[0].priceCents)}` : "Price pending"}
                     </div>
                   </th>
                 ))}

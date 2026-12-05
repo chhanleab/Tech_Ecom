@@ -19,7 +19,7 @@ Production-ready full-stack e-commerce platform built with Next.js 14 (App Route
    ```
    The included `docker-compose.yml` creates `volta_db` on `localhost:3306` with credentials matching `.env.example`. For TiDB Cloud, skip Docker and set `DATABASE_URL` to the Prisma connection URL for a dedicated store database with `sslaccept=strict`.
 
-3. **Initialize database & seed 32 tech products**
+3. **Initialize database & seed the real phone catalog**
    ```powershell
    npm run db:setup
    ```

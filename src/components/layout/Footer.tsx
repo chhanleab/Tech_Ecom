@@ -19,18 +19,16 @@ export function Footer() {
           <div>
             <h3 className="text-sm font-semibold text-ink">Hardware</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><Link href="/shop?category=laptops" className="hover:text-accent transition-colors">Laptops</Link></li>
-              <li><Link href="/shop?category=phones" className="hover:text-accent transition-colors">Phones</Link></li>
-              <li><Link href="/shop?category=audio" className="hover:text-accent transition-colors">Studio Audio</Link></li>
-              <li><Link href="/shop?category=wearables" className="hover:text-accent transition-colors">Wearables</Link></li>
-              <li><Link href="/shop?category=accessories" className="hover:text-accent transition-colors">Accessories</Link></li>
+              {["Apple", "Samsung", "Google", "Nothing"].map((brand) => (
+                <li key={brand}><Link href={`/shop?brand=${brand}`} className="hover:text-accent">{brand}</Link></li>
+              ))}
             </ul>
           </div>
 
           <div>
             <h3 className="text-sm font-semibold text-ink">Explore</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-muted">
-              <li><Link href="/shop?badge=BESTSELLER" className="hover:text-accent transition-colors">Bestsellers</Link></li>
+              <li><Link href="/shop" className="hover:text-accent transition-colors">All phones</Link></li>
               <li><Link href="/compare" className="hover:text-accent transition-colors">Spec Comparison</Link></li>
               <li><Link href="/about" className="hover:text-accent transition-colors">Design Philosophy</Link></li>
               <li><Link href="/account" className="hover:text-accent transition-colors">Member Account</Link></li>

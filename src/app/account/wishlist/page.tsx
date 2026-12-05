@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -11,7 +12,7 @@ export default async function WishlistPage() {
   if (!session?.user?.email) redirect("/account");
 
   const items = await prisma.wishlistItem.findMany({
-    where: { user: { email: session.user.email } },
+    where: { product: publicCatalog, user: { email: session.user.email } },
     include: { product: { include: { category: true, variants: true } } }
   });
 

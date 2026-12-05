@@ -26,14 +26,14 @@ export const metadata: Metadata = {
   icons: { icon: { url: "/thynet-logo.png", type: "image/png", sizes: "128x128" } },
   metadataBase: new URL(BRAND.url),
   title: {
-    default: `${BRAND.name} — Precision Consumer Hardware`,
+    default: `${BRAND.name} — Phone Catalog`,
     template: `%s | ${BRAND.name}`
   },
   description: BRAND.tagline,
   openGraph: {
     type: "website",
     siteName: BRAND.name,
-    title: `${BRAND.name} — Precision Consumer Hardware`,
+    title: `${BRAND.name} — Phone Catalog`,
     description: BRAND.tagline
   }
 };

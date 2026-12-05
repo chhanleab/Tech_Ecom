@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { unstable_cache } from "next/cache";
 import { productImages } from "@/lib/product-images";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { Prisma } from "@prisma/client";
 
 export const metadata = {
   title: "Shop All Hardware",
-  description: "Explore CNC laptops, titanium smartphones, planar headphones, and precision accessories."
+  description: "Browse phone models, compare hardware specifications and explore brands."
 };
 
 interface ShopPageProps {
@@ -29,8 +30,8 @@ const PAGE_SIZE = 12;
 const getShopPage = unstable_cache(
   (where: Prisma.ProductWhereInput, orderBy: Prisma.ProductOrderByWithRelationInput, page: number) =>
     Promise.all([
-      prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
-      prisma.product.findMany({ distinct: ["brand"], select: { brand: true } }),
+      prisma.category.findMany({ where: { products: { some: publicCatalog } }, orderBy: { sortOrder: "asc" } }),
+      prisma.product.findMany({ where: publicCatalog, distinct: ["brand"], select: { brand: true } }),
       prisma.product.count({ where }),
       prisma.product.findMany({
         where,
@@ -40,14 +41,14 @@ const getShopPage = unstable_cache(
         take: PAGE_SIZE
       })
     ]),
-  ["shop-page"],
+  ["shop-page-real-catalog"],
   { revalidate: 60 }
 );
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const page = Math.max(1, Number(searchParams.page) || 1);
 
-  const where: Prisma.ProductWhereInput = {};
+  const where: Prisma.ProductWhereInput = { ...publicCatalog };
   if (searchParams.category) {
     where.category = { slug: searchParams.category };
   }
@@ -98,7 +99,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div>
           <span className="chip">Catalog</span>
           <h1 className="mt-2 font-display text-4xl sm:text-6xl text-ink">
-            Precision <em>Hardware</em>
+            Phone catalog
           </h1>
         </div>
         <p className="text-sm text-muted">{totalCount} devices available</p>

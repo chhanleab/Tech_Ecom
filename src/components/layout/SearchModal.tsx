@@ -14,7 +14,7 @@ interface SearchHit {
   brand: string;
   shortSpecs: string;
   image: string;
-  priceCents: number;
+  priceCents: number | null;
   category: string;
 }
 
@@ -130,10 +130,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
               )}
               {!query.trim() && (
                 <div className="p-4 text-xs text-muted">
-                  Popular searches: <span className="text-ink font-medium">AetherBook Pro</span>,{" "}
-                  <span className="text-ink font-medium">Volta Phone 1</span>,{" "}
-                  <span className="text-ink font-medium">Beryllium</span>,{" "}
-                  <span className="text-ink font-medium">Thunderbolt 5</span>
+                  Try iPhone, Galaxy, Pixel or Nothing.
                 </div>
               )}
               {results.map((hit, idx) => (
@@ -160,7 +157,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                     <div className="truncate text-xs text-muted">{hit.shortSpecs}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-semibold text-ink">{formatPrice(hit.priceCents)}</div>
+                    <div className="text-sm font-semibold text-ink">{hit.priceCents === null ? "Price pending" : formatPrice(hit.priceCents)}</div>
                     <ArrowUpRight className="ml-auto mt-1 h-3.5 w-3.5 text-muted" />
                   </div>
                 </button>

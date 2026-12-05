@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -9,7 +10,7 @@ export async function GET(request: NextRequest) {
   }
   const category = params.get("category");
   const products = await prisma.product.findMany({
-    where: category ? { category: { slug: category } } : {},
+    where: { ...publicCatalog, ...(category ? { category: { slug: category } } : {}) },
     include: { category: { select: { name: true, slug: true } }, variants: { orderBy: { priceCents: "asc" } } },
     orderBy: { slug: "asc" },
     take: 24,

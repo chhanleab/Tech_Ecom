@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -8,6 +9,7 @@ export async function GET(req: NextRequest) {
 
   const products = await prisma.product.findMany({
     where: {
+      ...publicCatalog,
       OR: [
         { name: { contains: q } },
         { brand: { contains: q } },
@@ -26,7 +28,7 @@ export async function GET(req: NextRequest) {
     brand: p.brand,
     shortSpecs: p.shortSpecs,
     image: productImages(p.images)[0],
-    priceCents: p.variants[0]?.priceCents || 0,
+    priceCents: p.variants[0]?.priceCents ?? null,
     category: p.category.name
   }));
 
