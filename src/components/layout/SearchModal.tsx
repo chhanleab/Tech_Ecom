@@ -130,7 +130,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
               )}
               {!query.trim() && (
                 <div className="p-4 text-xs text-muted">
-                  Try iPhone, Galaxy, Pixel or Nothing.
+                  Search by product name, brand or specification.
                 </div>
               )}
               {results.map((hit, idx) => (

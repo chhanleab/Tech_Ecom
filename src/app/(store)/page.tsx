@@ -40,7 +40,7 @@ export default async function HomePage() {
       {bestsellers.length > 0 && <BestsellersCarousel products={bestsellers} />}
       <ScrollStory />
       <CategoryGrid categories={categories} />
-      <CompareTeaser />
+      <CompareTeaser products={bestsellers} />
 
       {/* Editorial Reviews */}
       {reviews.length > 0 && <section className="mx-auto max-w-7xl px-6 py-20">

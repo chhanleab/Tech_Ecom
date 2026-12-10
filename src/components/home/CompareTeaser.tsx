@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Scale, Check } from "lucide-react";
+import { Scale } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
-export function CompareTeaser() {
+export function CompareTeaser({ products }: { products: { name: string; shortSpecs: string; brand: string }[] }) {
+  const pair = products.slice(0, 2);
+  if (pair.length < 2) return null;
   return (
     <section className="mx-auto max-w-7xl px-6 py-16">
       <div className="rounded-panel border border-border glass-surface p-8 sm:p-14 shadow-soft">
@@ -27,26 +29,16 @@ export function CompareTeaser() {
           <div className="overflow-hidden rounded-2xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md p-6">
             <div className="grid grid-cols-3 gap-4 border-b border-border pb-4 text-xs font-semibold uppercase tracking-wider text-muted">
               <div>Metric</div>
-              <div className="text-ink">AetherBook Pro 16</div>
-              <div className="text-ink">AetherBook Air 14</div>
+              {pair.map(product => <div key={product.name} className="text-ink">{product.name}</div>)}
             </div>
             <div className="divide-y divide-border text-sm">
               <div className="grid grid-cols-3 gap-4 py-3.5">
-                <span className="text-muted">Display</span>
-                <span className="font-medium text-ink">16.2&quot; 120Hz OLED</span>
-                <span className="font-medium text-ink">14.2&quot; Liquid Retina</span>
+                <span className="text-muted">Brand</span>
+                {pair.map(product => <span key={product.name}>{product.brand}</span>)}
               </div>
               <div className="grid grid-cols-3 gap-4 py-3.5">
-                <span className="text-muted">Acoustics</span>
-                <span className="font-medium text-ink">Dual-fan studio</span>
-                <span className="inline-flex items-center gap-1 font-medium text-accent">
-                  <Check className="h-3.5 w-3.5" /> Fanless 0dB
-                </span>
-              </div>
-              <div className="grid grid-cols-3 gap-4 py-3.5">
-                <span className="text-muted">Mass</span>
-                <span className="font-medium text-ink">2.14 kg</span>
-                <span className="font-medium text-ink">1.18 kg</span>
+                <span className="text-muted">Specifications</span>
+                {pair.map(product => <span key={product.name}>{product.shortSpecs}</span>)}
               </div>
             </div>
           </div>

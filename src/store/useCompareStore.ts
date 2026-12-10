@@ -32,6 +32,6 @@ export const useCompareStore = create<CompareState>()(
         })),
       clearCompare: () => set({ products: [] })
     }),
-    { name: "volta-compare-storage" }
+    { name: "thynet-inventory-comparisons" }
   )
 );
