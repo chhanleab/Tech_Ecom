@@ -37,13 +37,13 @@ export default async function HomePage() {
   return (
     <div>
       <ParallaxHero />
-      <BestsellersCarousel products={bestsellers} />
+      {bestsellers.length > 0 && <BestsellersCarousel products={bestsellers} />}
       <ScrollStory />
       <CategoryGrid categories={categories} />
       <CompareTeaser />
 
       {/* Editorial Reviews */}
-      <section className="mx-auto max-w-7xl px-6 py-20">
+      {reviews.length > 0 && <section className="mx-auto max-w-7xl px-6 py-20">
         <span className="chip">Verified Owners</span>
         <h2 className="mt-2 font-display text-3xl sm:text-5xl text-ink">
           Notes from the <em>Field</em>
@@ -65,7 +65,7 @@ export default async function HomePage() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       <Newsletter />
     </div>

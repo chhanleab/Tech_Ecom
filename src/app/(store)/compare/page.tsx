@@ -1,6 +1,5 @@
 "use client";
 
-import { SpecValue } from "@/components/product/SpecValue";
 import Link from "next/link";
 import Image from "next/image";
 import { X, ArrowLeft } from "lucide-react";
@@ -83,7 +82,7 @@ export default function ComparePage() {
                 <tr key={key}>
                   <td className="p-6 font-medium text-muted">{key}</td>
                   {products.map((p) => (
-                    <td key={p.id} className="p-6 text-ink"><SpecValue label={key} value={p.specs[key] || "—"} /></td>
+                    <td key={p.id} className="p-6 text-ink">{p.specs[key] || "—"}</td>
                   ))}
                 </tr>
               ))}

@@ -1,12 +1,13 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 
 export default async function AdminOverviewPage() {
   const [orders, productCount, lowStockVariants] = await Promise.all([
     prisma.order.findMany({ orderBy: { createdAt: "desc" } }),
-    prisma.product.count(),
+    prisma.product.count({ where: publicCatalog }),
     prisma.variant.findMany({
-      where: { stock: { lte: 8 } },
+      where: { product: publicCatalog, stock: { lte: 8 } },
       include: { product: { select: { name: true } } },
       take: 8
     })

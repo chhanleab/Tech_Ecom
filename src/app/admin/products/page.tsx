@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
@@ -5,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 
 export default async function AdminProductsPage() {
   const products = await prisma.product.findMany({
+    where: publicCatalog,
     include: { category: true, variants: true },
     orderBy: { createdAt: "desc" }
   });

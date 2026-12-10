@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +12,7 @@ export default async function AdminEditProductPage({ params }: { params: { id: s
   }
 
   const product = await prisma.product.findUnique({
-    where: { id: params.id },
+    where: { id: params.id, AND: [publicCatalog] },
     include: { variants: true }
   });
 

@@ -10,7 +10,7 @@ import { Prisma } from "@prisma/client";
 
 export const metadata = {
   title: "Shop All Hardware",
-  description: "Browse phone models, compare hardware specifications and explore brands."
+  description: "Explore hardware from the ThyNet store."
 };
 
 interface ShopPageProps {
@@ -30,7 +30,7 @@ const PAGE_SIZE = 12;
 const getShopPage = unstable_cache(
   (where: Prisma.ProductWhereInput, orderBy: Prisma.ProductOrderByWithRelationInput, page: number) =>
     Promise.all([
-      prisma.category.findMany({ where: { products: { some: publicCatalog } }, orderBy: { sortOrder: "asc" } }),
+      prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
       prisma.product.findMany({ where: publicCatalog, distinct: ["brand"], select: { brand: true } }),
       prisma.product.count({ where }),
       prisma.product.findMany({
@@ -41,7 +41,7 @@ const getShopPage = unstable_cache(
         take: PAGE_SIZE
       })
     ]),
-  ["shop-page-real-catalog"],
+  ["shop-page-owner-inventory"],
   { revalidate: 60 }
 );
 
@@ -99,7 +99,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         <div>
           <span className="chip">Catalog</span>
           <h1 className="mt-2 font-display text-4xl sm:text-6xl text-ink">
-            Phone catalog
+            Precision <em>Hardware</em>
           </h1>
         </div>
         <p className="text-sm text-muted">{totalCount} devices available</p>
@@ -223,7 +223,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             </div>
           </div>
 
-          {products.length === 0 ? (
+          {totalCount === 0 && !Object.values(searchParams).some(Boolean) ? (
+            <div className="rounded-panel border border-border glass-surface p-12 text-center">
+              <h2 className="font-display text-2xl text-ink">New products coming soon</h2>
+            </div>
+          ) : products.length === 0 ? (
             <div className="rounded-panel border border-border glass-surface p-16 text-center">
               <h3 className="font-display text-2xl text-ink">No matching hardware</h3>
               <p className="mt-2 text-sm text-muted">Try widening your price ceiling or clearing category filters.</p>

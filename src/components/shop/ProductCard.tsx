@@ -55,7 +55,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           alt={product.name}
           fill
           sizes="(max-width: 768px) 85vw, 33vw"
-          className="object-contain transition-transform duration-500 group-hover:scale-105"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
         {badgeLabel && (
@@ -83,10 +83,10 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         <div>
           <div className="flex items-center justify-between text-xs text-muted">
             <span className="font-medium">{product.brand}</span>
-            {product.reviewCount > 0 && <span className="inline-flex items-center gap-1 text-ink font-medium">
+            <span className="inline-flex items-center gap-1 text-ink font-medium">
               <Star className="h-3 w-3 fill-accent text-accent" />
               {product.ratingAvg.toFixed(1)}
-            </span>}
+            </span>
           </div>
 
           <Link href={`/product/${product.slug}`} className="mt-1 block">
@@ -125,11 +125,11 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         <div className="mt-5 flex items-center justify-between border-t border-border/60 pt-3.5">
           <div>
             <span className="text-base font-semibold text-ink">
-              {variant ? formatPrice(variant.priceCents) : "Price pending"}
+              {variant ? formatPrice(variant.priceCents) : ""}
             </span>
           </div>
 
-          {variant ? <button
+          <button
             type="button"
             onClick={handleQuickAdd}
             disabled={!variant || variant.stock <= 0}
@@ -137,7 +137,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           >
             <Plus className="h-3.5 w-3.5" />
             {variant && variant.stock > 0 ? "Cart" : "Sold out"}
-          </button> : <Link href={`/product/${product.slug}`} className="rounded-full btn-glow px-4 py-2 text-xs font-medium text-white">View specs</Link>}
+          </button>
         </div>
       </div>
     </motion.article>
