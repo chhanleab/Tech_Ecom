@@ -1,5 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { createHash, timingSafeEqual } from "node:crypto";
 import GoogleProvider from "next-auth/providers/google";
 import EmailProvider from "next-auth/providers/email";
 import { Resend } from "resend";
@@ -13,6 +15,23 @@ export const authOptions: NextAuthOptions = {
     signIn: "/account"
   },
   providers: [
+    CredentialsProvider({
+      id: "owner",
+      name: "Store owner",
+      credentials: { email: { type: "email" }, password: { type: "password" } },
+      async authorize(credentials) {
+        const email = process.env.THYNET_OWNER_EMAIL?.toLowerCase();
+        const hash = process.env.THYNET_OWNER_PASSWORD_HASH;
+        if (!email || !hash || !/^[a-f0-9]{64}$/.test(hash) || credentials?.email?.trim().toLowerCase() !== email) return null;
+        const provided = createHash("sha256").update(credentials.password || "").digest();
+        if (!timingSafeEqual(provided, Buffer.from(hash, "hex"))) return null;
+        return prisma.user.upsert({
+          where: { email },
+          create: { email, role: "ADMIN" },
+          update: { role: "ADMIN" }
+        });
+      }
+    }),
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? [
           GoogleProvider({

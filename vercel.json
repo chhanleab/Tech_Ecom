@@ -1,3 +1,6 @@
 {
-  "regions": ["sin1"]
+  "regions": [
+    "sin1"
+  ],
+  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then npx prisma db execute --schema prisma/schema.prisma --file prisma/product-photo.sql || exit 1; fi; npm run build"
 }

@@ -19,15 +19,16 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   const { variants, ...productData } = parsed.data;
 
   const updated = await prisma.$transaction(async (tx) => {
-    await tx.variant.deleteMany({ where: { productId: params.id } });
+    for (const { id, ...data } of variants) {
+      if (id) {
+        await tx.variant.update({ where: { id, productId: params.id }, data });
+      } else {
+        await tx.variant.create({ data: { ...data, productId: params.id } });
+      }
+    }
     return tx.product.update({
       where: { id: params.id },
-      data: {
-        ...productData,
-        variants: {
-          create: variants.map(({ id: _id, ...v }) => v)
-        }
-      }
+      data: productData
     });
   });
 

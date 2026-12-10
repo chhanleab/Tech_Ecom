@@ -227,3 +227,9 @@ model OrderItem {
   priceCents   Int
   quantity     Int
 }
+
+model ProductPhoto {
+  id   String @id @db.VarChar(64)
+  type String @db.VarChar(32)
+  data Bytes  @db.MediumBlob
+}

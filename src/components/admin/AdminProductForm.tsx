@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SpecValue } from "@/components/product/SpecValue";
-import { importPhone } from "@/lib/techapi";
+
+
 import { Button } from "@/components/ui/Button";
 
 interface CategoryOption {
@@ -55,46 +55,36 @@ export function AdminProductForm({
   const [shortSpecs, setShortSpecs] = useState(initialProduct?.shortSpecs || "");
   const [badge, setBadge] = useState(initialProduct?.badge || "NEW");
   const [categoryId, setCategoryId] = useState(initialProduct?.categoryId || categories[0]?.id || "");
-  const [imageUrl, setImageUrl] = useState(
-    initialProduct?.images[0] || "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=1200&q=85"
-  );
+  const [images, setImages] = useState(initialProduct?.images || []);
+  const [uploading, setUploading] = useState(false);
+  const [specRows, setSpecRows] = useState(Object.entries(initialProduct?.specs || {}));
+  const upload = async (file: File) => {
+    setUploading(true);
+    setError(null);
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("Choose a photo under 2 MB.");
+      const res = await fetch("/api/admin/photos", { method: "POST", body: file });
+      if (!res.ok) throw new Error("Upload failed. Choose a JPEG, PNG or WebP image and try again.");
+      const { url } = await res.json();
+      setImages(previous => previous.includes(url) ? previous : [...previous, url]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  };
   const [variants, setVariants] = useState(
     initialProduct?.variants || [
-      { sku: "VLT-NEW-001", colorName: "Obsidian", colorHex: "#18181B", storage: "512GB", ram: "16GB", priceCents: 149900, stock: 15 }
+      { sku: "", colorName: "", colorHex: "#18181B", storage: null, ram: null, priceCents: 0, stock: 0 }
     ]
   );
 
-  const [record, setRecord] = useState("");
-  const [importing, setImporting] = useState(false);
-  const [specs, setSpecs] = useState<Record<string, string>>(initialProduct?.specs || { Architecture: "Custom Silicon", Warranty: "2 Years" });
-  const [imported, setImported] = useState(false);
-
-  const loadPhone = async () => {
-    setImporting(true);
-    setError(null);
-    try {
-      const phone = await importPhone(record);
-      setName(phone.name);
-      setBrand(phone.brand);
-      setSlug(`${phone.brand}-${phone.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""));
-      setSpecs(phone.specs);
-      setShortSpecs(phone.summary);
-      setTagline(phone.summary);
-      setDescription(`${phone.brand} ${phone.name}. ${phone.summary}.`);
-      const phones = categories.find((category) => category.name.toLowerCase() === "phones");
-      if (phones) setCategoryId(phones.id);
-      setImported(true);
-      setImageUrl("");
-      setVariants([{ sku: "", colorName: "", colorHex: "#18181B", storage: null, ram: null, priceCents: 0, stock: 0 }]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "The phone could not be imported.");
-    } finally {
-      setImporting(false);
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (new Set(specRows.map(([key]) => key.trim())).size !== specRows.length) {
+      setError("Each specification needs a unique name.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -108,59 +98,57 @@ export function AdminProductForm({
       badge,
       featured: initialProduct?.featured || false,
       categoryId,
-      images: [imageUrl],
-      specs,
+      images,
+      specs: Object.fromEntries(specRows.map(([key, value]) => [key.trim(), value.trim()])),
       variants
     };
 
     const url = initialProduct ? `/api/admin/products/${initialProduct.id}` : "/api/admin/products";
     const method = initialProduct ? "PUT" : "POST";
 
-    const res = await fetch(url, {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
 
-    if (!res.ok) {
-      const data = await res.json();
-      setError(data.error || "Failed to save product");
+      if (!res.ok) {
+        const data = await res.json();
+        setError(data.error || "Failed to save product");
+        setLoading(false);
+        return;
+      }
+
+      router.push("/admin/products");
+      router.refresh();
+    } catch {
+      setError("Could not save this product. Check the connection, slug and SKU, then try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    router.push("/admin/products");
-    router.refresh();
   };
 
   return (
     <form onSubmit={handleSubmit} className="max-w-3xl space-y-6 rounded-panel border border-border glass-surface p-8">
       <h2 className="font-display text-2xl text-ink">{initialProduct ? "Edit Device" : "Create Device"}</h2>
 
-      {!initialProduct && (
-        <section className="space-y-2 rounded-xl border border-border p-4">
-          <label htmlFor="phone-record" className="block font-medium">Import phone specifications</label>
-          <a href="https://github.com/GetTechAPI/TechAPI/tree/develop/data/smartphone" target="_blank" rel="noreferrer" className="text-sm text-accent underline">Browse TechAPI phone records</a>
-          <input id="phone-record" value={record} onChange={(e) => setRecord(e.target.value)}
-            placeholder="smartphone/samsung/2025/galaxy-s25.json"
-            className="block min-h-11 w-full rounded-xl border border-border bg-transparent px-3" />
-          <Button type="button" variant="secondary" disabled={!record.trim() || importing} onClick={loadPhone}>
-            {importing ? "Importing…" : "Load specs"}
-          </Button>
-          {imported && <p role="status" className="text-sm">Specs loaded. Review the model, then enter your product photo, SKU, variant, price and stock before saving.</p>}
-          {imported && (
-            <details>
-              <summary className="cursor-pointer text-sm text-accent">Review imported specs</summary>
-              <dl className="mt-2 space-y-1 text-sm">
-                {Object.entries(specs).map(([label, value]) => (
-                  <div key={label}><dt className="inline font-medium">{label}: </dt><dd className="inline"><SpecValue label={label} value={value} /></dd></div>
-                ))}
-              </dl>
-            </details>
-          )}
-        </section>
-      )}
-
+      <fieldset className="space-y-3">
+        <legend>Specifications</legend>
+        {specRows.map(([label, value], index) => (
+          <div key={index} className="flex flex-wrap gap-2">
+            {[label, value].map((text, column) => (
+              <input key={column} required aria-label={column ? "Specification value" : "Specification name"}
+                placeholder={column ? "Value" : "Name"} value={text}
+                className="min-w-0 flex-1 rounded border border-border p-2 text-ink bg-transparent"
+                onChange={e => setSpecRows(specRows.map((row, i) => i === index
+                  ? (column === 0 ? [e.target.value, row[1]] : [row[0], e.target.value]) : row))} />
+            ))}
+            <button type="button" onClick={() => setSpecRows(specRows.filter((_, i) => i !== index))}>Remove</button>
+          </div>
+        ))}
+        <Button type="button" variant="secondary" onClick={() => setSpecRows([...specRows, ["", ""]])}>Add specification</Button>
+      </fieldset>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Product Name</label>
@@ -201,8 +189,16 @@ export function AdminProductForm({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="block text-xs font-medium text-muted mb-1">Primary Image URL</label>
-          <input required value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="h-10 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-3 text-sm" />
+          <label htmlFor="photo" className="block text-sm">Product photos · up to 2 MB each</label>
+          <input id="photo" type="file" disabled={uploading || loading} accept="image/jpeg,image/png,image/webp"
+            onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />
+          {uploading && <p role="status">Uploading photo…</p>}
+          {images.map((url, index) => (
+            <div key={index} className="mt-2 flex items-center gap-2">
+              <img src={url} alt={index === 0 ? "Primary product photo" : "Product photo"} className="h-16 w-16 object-contain" />
+              <button type="button" onClick={() => setImages(images.filter((_, i) => i !== index))}>Remove photo</button>
+            </div>
+          ))}
         </div>
         <div>
           <label className="block text-xs font-medium text-muted mb-1">Badge</label>
@@ -302,7 +298,7 @@ export function AdminProductForm({
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
-      <Button type="submit" disabled={importing} loading={loading}>
+      <Button type="submit" disabled={uploading || !images.length} loading={loading}>
         Save Hardware
       </Button>
     </form>

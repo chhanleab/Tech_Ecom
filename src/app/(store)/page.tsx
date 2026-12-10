@@ -1,3 +1,4 @@
+import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { prisma } from "@/lib/prisma";
 import { ParallaxHero } from "@/components/home/ParallaxHero";
@@ -14,13 +15,14 @@ export const revalidate = 60;
 export default async function HomePage() {
   const [bestsellersRaw, categories, reviews] = await Promise.all([
     prisma.product.findMany({
-      where: { badge: { in: ["BESTSELLER", "NEW", "CUSTOMER_FAVORITE"] } },
+      where: { ...publicCatalog, badge: { in: ["BESTSELLER", "NEW", "CUSTOMER_FAVORITE"] } },
       include: { category: true, variants: true },
       take: 8,
       orderBy: { featured: "desc" }
     }),
     prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.review.findMany({
+      where: { product: publicCatalog },
       include: { user: { select: { name: true } }, product: { select: { name: true } } },
       take: 3,
       orderBy: { createdAt: "desc" }
