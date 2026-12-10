@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/shop", label: "Shop" },
-  { href: "/shop?category=phones", label: "Phones" },
-  { href: "/compare", label: "Compare" },
+  { href: "/shop?badge=BESTSELLER", label: "Bestsellers" },
+  { href: "/compare", label: "Collections" },
   { href: "/about", label: "About" }
 ];
 

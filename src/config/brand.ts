@@ -1,6 +1,6 @@
 export const BRAND = {
   name: "ThyNet",
-  tagline: "Explore smartphones and compare specifications across brands.",
+  tagline: "Precision-built essentials for modern work and sound.",
   domain: "volta.tech",
   url: process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   supportEmail: "concierge@volta.tech",

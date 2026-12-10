@@ -1,31 +1,71 @@
-import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
-import { ProductCard } from "@/components/shop/ProductCard";
+import { prisma } from "@/lib/prisma";
+import { ParallaxHero } from "@/components/home/ParallaxHero";
+import { BestsellersCarousel } from "@/components/home/BestsellersCarousel";
+import { ScrollStory } from "@/components/home/ScrollStory";
+import { CategoryGrid } from "@/components/home/CategoryGrid";
+import { CompareTeaser } from "@/components/home/CompareTeaser";
+import { Newsletter } from "@/components/home/Newsletter";
+import { ProductDTO } from "@/types";
+import { Star } from "lucide-react";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const phones = await prisma.product.findMany({
-    where: { ...publicCatalog, category: { slug: "phones" } },
-    include: { category: true, variants: { orderBy: { priceCents: "asc" } } },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-    take: 24
-  });
-  const brands = Array.from(new Set(phones.map((phone) => phone.brand))).sort();
+  const [bestsellersRaw, categories, reviews] = await Promise.all([
+    prisma.product.findMany({
+      where: { badge: { in: ["BESTSELLER", "NEW", "CUSTOMER_FAVORITE"] } },
+      include: { category: true, variants: true },
+      take: 8,
+      orderBy: { featured: "desc" }
+    }),
+    prisma.category.findMany({ orderBy: { sortOrder: "asc" } }),
+    prisma.review.findMany({
+      include: { user: { select: { name: true } }, product: { select: { name: true } } },
+      take: 3,
+      orderBy: { createdAt: "desc" }
+    })
+  ]);
+
+  const bestsellers: ProductDTO[] = bestsellersRaw.map((p) => ({
+    ...p,
+    images: productImages(p.images),    specs: (p.specs as Record<string, string>) || {}
+  }));
+
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6 sm:pt-32">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-6xl">Shop phones</h1>
-        <Link href="/shop" className="rounded-full btn-glow px-5 py-3 text-sm font-medium text-white">Browse catalog</Link>
-      </div>
-      <nav aria-label="Phone brands" className="my-6 flex flex-wrap gap-2">
-        {brands.map((brand) => <Link key={brand} href={`/shop?brand=${encodeURIComponent(brand)}`} className="glass-surface rounded-full border border-border px-4 py-2.5 text-sm">{brand}</Link>)}
-      </nav>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {phones.map((phone) => <ProductCard key={phone.id} product={{ ...phone, images: productImages(phone.images), specs: phone.specs as Record<string, string> }} />)}
-      </div>
-    </section>
+    <div>
+      <ParallaxHero />
+      <BestsellersCarousel products={bestsellers} />
+      <ScrollStory />
+      <CategoryGrid categories={categories} />
+      <CompareTeaser />
+
+      {/* Editorial Reviews */}
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <span className="chip">Verified Owners</span>
+        <h2 className="mt-2 font-display text-3xl sm:text-5xl text-ink">
+          Notes from the <em>Field</em>
+        </h2>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {reviews.map((rev) => (
+            <div key={rev.id} className="rounded-card border border-border glass-surface p-7 shadow-soft">
+              <div className="flex gap-1 text-accent">
+                {Array.from({ length: rev.rating }).map((_, idx) => (
+                  <Star key={idx} className="h-4 w-4 fill-accent" />
+                ))}
+              </div>
+              <h3 className="mt-4 font-display text-xl text-ink">&ldquo;{rev.title}&rdquo;</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{rev.body}</p>
+              <div className="mt-6 border-t border-border pt-4 text-xs text-muted">
+                <strong className="text-ink">{rev.user.name || "Verified Buyer"}</strong> · {rev.product.name}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <Newsletter />
+    </div>
   );
 }
