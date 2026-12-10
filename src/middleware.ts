@@ -12,13 +12,9 @@ export default withAuth(
     return NextResponse.next();
   },
   {
+    pages: { signIn: "/account" },
     callbacks: {
-      authorized: ({ token, req }) => {
-        if (req.nextUrl.pathname.startsWith("/admin")) {
-          return token?.role === "ADMIN";
-        }
-        return true;
-      }
+      authorized: ({ token }) => Boolean(token)
     }
   }
 );

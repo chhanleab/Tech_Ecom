@@ -38,6 +38,7 @@ model User {
   role          Role           @default(CUSTOMER)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+  passwordCredential CustomerPassword?
   accounts      Account[]
   sessions      Session[]
   addresses     Address[]
@@ -232,4 +233,17 @@ model ProductPhoto {
   id   String @id @db.VarChar(64)
   type String @db.VarChar(32)
   data Bytes  @db.MediumBlob
+}
+
+model CustomerPassword {
+  userId String @id
+  hash   String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuthAttempt {
+  id       String   @id @db.VarChar(64)
+  attempts Int
+  expires  DateTime
+  @@index([expires])
 }

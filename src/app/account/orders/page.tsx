@@ -9,8 +9,11 @@ export default async function AccountOrdersPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) redirect("/account");
 
+  const userId = (session.user as { id?: string }).id;
+  if (!userId) redirect("/account");
+
   const orders = await prisma.order.findMany({
-    where: { customerEmail: session.user.email },
+    where: { userId },
     include: { items: true },
     orderBy: { createdAt: "desc" }
   });
