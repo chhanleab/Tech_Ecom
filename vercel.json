@@ -2,5 +2,5 @@
   "regions": [
     "sin1"
   ],
-  "buildCommand": "if [ \"$VERCEL_ENV\" = production ]; then npx prisma db execute --schema prisma/schema.prisma --file prisma/product-photo.sql && npx prisma db execute --schema prisma/schema.prisma --file prisma/archive-seeded-products.sql && npx prisma db execute --schema prisma/schema.prisma --file prisma/customer-auth.sql || exit 1; fi; npm run build"
+  "buildCommand": "sh scripts/vercel-build.sh"
 }
