@@ -35,7 +35,7 @@ export default async function AdminOrdersPage() {
                 </td>
                 <td className="p-4 font-semibold text-ink">{formatPrice(order.totalCents)}</td>
                 <td className="p-4">
-                  <OrderStatusSelect orderId={order.id} currentStatus={order.status} />
+                  {order.shippingMethod === "test" ? "Test · No charge" : <OrderStatusSelect orderId={order.id} currentStatus={order.status} />}
                 </td>
               </tr>
             ))}

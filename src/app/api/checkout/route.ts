@@ -36,6 +36,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "One or more selected items are no longer available." }, { status: 400 });
     }
 
+    if (dbVariants.some(v => v.sku.startsWith("TEST-") && v.product.name.endsWith(" (Test)"))) {
+      return NextResponse.json({ error: "Check out test products separately using test checkout." }, { status: 400 });
+    }
+
     let subtotalCents = 0;
     const lineItemsData: {
       variantId: string;

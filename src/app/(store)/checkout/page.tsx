@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
 import { Lock, ArrowLeft } from "lucide-react";
@@ -11,6 +12,9 @@ import { Button } from "@/components/ui/Button";
 
 export default function CheckoutPage() {
   const { items, promo, getSubtotalCents, getDiscountCents } = useCartStore();
+  const { status } = useSession();
+  const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
+  const requestKey = useRef({ cart: "", id: "" });
   const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +48,20 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      if (testCart) {
+        const lines = items.map(({ variantId, quantity }) => ({ variantId, quantity }));
+        const cart = JSON.stringify(lines);
+        if (requestKey.current.cart !== cart) requestKey.current = { cart, id: crypto.randomUUID() };
+        const response = await fetch("/api/checkout/test", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: lines, requestId: requestKey.current.id })
+        });
+        const data = await response.json();
+        if (!response.ok) { setError(data.error || "Test checkout failed."); setLoading(false); return; }
+        useCartStore.getState().clearCart();
+        window.location.assign("/account/orders#" + encodeURIComponent(data.orderNumber));
+        return;
+      }
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -94,6 +112,10 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleCheckout} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
+          {testCart ? <section className="glass-surface rounded-panel border border-border p-6">
+            <h2 className="font-display text-2xl">Test checkout</h2>
+            <p className="mt-2 text-sm">This order is saved to your account for testing. No payment or delivery is involved.</p>
+          </section> : <>
           <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-5">
             <h2 className="font-display text-2xl text-ink">Delivery Details</h2>
 
@@ -193,6 +215,7 @@ export default function CheckoutPage() {
               </button>
             </div>
           </div>
+          </>}
         </div>
 
         {/* Summary */}
@@ -222,27 +245,28 @@ export default function CheckoutPage() {
                 <span>Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-              {discount > 0 && (
+              {!testCart && discount > 0 && (
                 <div className="flex justify-between text-accent font-medium">
                   <span>Promo ({promo?.code})</span>
                   <span>-{formatPrice(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between text-muted">
-                <span>Shipping</span>
-                <span>{shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
+                <span>{testCart ? "Test discount" : "Shipping"}</span>
+                <span>{testCart ? "-" + formatPrice(subtotal) : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold text-ink">
                 <span>Total</span>
-                <span>{formatPrice(total)}</span>
+                <span>{formatPrice(testCart ? 0 : total)}</span>
               </div>
             </div>
 
             {error && <p className="rounded-xl bg-red-500/10 p-3 text-xs text-red-600">{error}</p>}
 
-            <Button type="submit" size="lg" loading={loading} className="w-full">
-              <Lock className="h-4 w-4" /> Pay with Stripe ({formatPrice(total)})
-            </Button>
+            {testCart && status === "unauthenticated" ? <Link href="/account?callbackUrl=/checkout" className="block text-center underline">Sign in to place a test order</Link> :
+            <Button type="submit" size="lg" disabled={testCart && status === "loading"} loading={loading} className="w-full">
+              <Lock className="h-4 w-4" /> {testCart ? "Place test order" : `Pay with Stripe (${formatPrice(total)})`}
+            </Button>}
           </div>
         </div>
       </form>

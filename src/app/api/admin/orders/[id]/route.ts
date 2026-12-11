@@ -12,7 +12,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
   const { status } = await req.json();
   const updated = await prisma.order.update({
-    where: { id: params.id },
+    where: { id: params.id, shippingMethod: { not: "test" } },
     data: { status: status as OrderStatus }
   });
 
