@@ -15,7 +15,7 @@ export function purchaseFields(merchant: string, key: string, order: string, cen
     merchant_id: merchant, tran_id: order, amount: (cents / 100).toFixed(2),
     return_url: Buffer.from(origin + "/api/payway/sandbox/callback").toString("base64"),
     cancel_url: origin + "/checkout", continue_success_url: origin + "/account/orders#" + order,
-    currency: "USD"
+    currency: "USD", lifetime: "15"
   };
   return { ...fields, view_type: "hosted_view", hash: createHmac("sha512", key).update(Object.values(fields).join("")).digest("base64") };
 }

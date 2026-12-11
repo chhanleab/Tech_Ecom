@@ -6,6 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Lock, ArrowLeft } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
+import { SandboxPayment, type Payment } from "@/components/SandboxPayment";
 import { BRAND } from "@/config/brand";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
@@ -15,7 +16,7 @@ export default function CheckoutPage() {
   const { status } = useSession();
   const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
-  const [sandboxPayment, setSandboxPayment] = useState<{ order: string; qr: string } | null>(null);
+  const [sandboxPayment, setSandboxPayment] = useState<Payment | null>(null);
   const [sandbox, setSandbox] = useState(false);
   useEffect(() => {
     if (testCart) fetch("/api/checkout/test").then(r => r.json()).then(data => setSandboxAvailable(data.paywaySandbox === true)).catch(() => {});
@@ -65,7 +66,7 @@ export default function CheckoutPage() {
         const data = await response.json();
         if (!response.ok) { setError(data.error || "Test checkout failed."); setLoading(false); return; }
         if (data.sandboxQr) {
-          setSandboxPayment({ order: data.orderNumber, qr: data.sandboxQr });
+          setSandboxPayment({ order: data.orderNumber, qr: data.sandboxQr, cents: data.totalCents, appLink: data.appLink, expiresAt: data.expiresAt, cart });
           setLoading(false);
           return;
         }
@@ -100,16 +101,7 @@ export default function CheckoutPage() {
     }
   };
 
-  if (sandboxPayment) return (
-    <main className="mx-auto max-w-md px-6 pt-32 text-center">
-      <h1 className="font-display text-3xl">ABA PayWay sandbox</h1>
-      <p className="my-3 text-sm">Use ABA's sandbox payment simulator for this test order.</p>
-      <img src={sandboxPayment.qr} alt="ABA sandbox payment QR code" className="mx-auto w-64 max-w-full" />
-      <p className="my-3">{sandboxPayment.order}</p>
-      <Link className="underline" href={"/account/orders#" + sandboxPayment.order}>Check order status</Link>
-    </main>
-  );
-  if (items.length === 0) {
+  if (items.length === 0 && !sandboxPayment) {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-36 pb-24 text-center">
         <h1 className="font-display text-4xl text-ink">Your bag is empty</h1>
@@ -123,6 +115,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-6 pt-32 pb-24">
+      {sandbox && loading && <div role="status" className="fixed inset-0 z-[100] grid place-items-center bg-black/60 px-5 backdrop-blur-sm"><div className="rounded-panel border border-border bg-surface px-8 py-6 text-ink shadow-glass">Preparing your ABA payment QR…</div></div>}
+      {sandboxPayment && <SandboxPayment payment={sandboxPayment} close={() => setSandboxPayment(null)} />}
       <Link href="/shop" className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink">
         <ArrowLeft className="h-3.5 w-3.5" /> Continue Shopping
       </Link>

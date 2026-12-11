@@ -37,7 +37,8 @@ export async function POST(request: Request) {
   async function respond(order: { orderNumber: string; totalCents: number; status: string }) {
     if (sandbox && credentials && order.status === "PENDING") {
       const origin = new URL(process.env.NEXTAUTH_URL || request.url).origin;
-      const fields = purchaseFields(credentials.merchant, credentials.key, order.orderNumber, order.totalCents, origin);
+      const issuedAt = new Date();
+      const fields = purchaseFields(credentials.merchant, credentials.key, order.orderNumber, order.totalCents, origin, issuedAt);
       const form = new FormData();
       for (const [name, value] of Object.entries(fields)) form.append(name, value);
       try {
@@ -47,7 +48,9 @@ export async function POST(request: Request) {
         const result = await response.json();
         if (response.ok && result.status?.code === "00" && result.status.tran_id === order.orderNumber &&
             typeof result.qrImage === "string" && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(result.qrImage)) {
-          return Response.json({ orderNumber: order.orderNumber, sandboxQr: result.qrImage });
+          const appLink = typeof result.abapay_deeplink === "string" && /^abamobilebank:\/\/ababank\.com\?/.test(result.abapay_deeplink)
+            ? result.abapay_deeplink : undefined;
+          return Response.json({ orderNumber: order.orderNumber, appLink, expiresAt: issuedAt.getTime() + Number(fields.lifetime) * 60000, totalCents: order.totalCents, sandboxQr: result.qrImage });
         }
       } catch {
         // The same request ID can retry a pending sandbox order.
