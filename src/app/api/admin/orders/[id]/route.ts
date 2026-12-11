@@ -10,11 +10,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
 
-  const { status } = await req.json();
-  const updated = await prisma.order.update({
-    where: { id: params.id, shippingMethod: { not: "test" } },
+  const status = (await req.json().catch(() => null))?.status;
+  if (!Object.values(OrderStatus).includes(status)) return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+  const updated = await prisma.order.updateMany({
+    where: { id: params.id, shippingMethod: { notIn: status === "PAID" || status === "REFUNDED" ? ["payway-sandbox", "test"] : ["payway-sandbox"] } },
     data: { status: status as OrderStatus }
   });
 
-  return NextResponse.json({ order: updated });
+  return NextResponse.json({ updated: updated.count }, { status: updated.count ? 200 : 409 });
 }

@@ -9,9 +9,17 @@ import { publicCatalog } from "@/lib/public-catalog";
 import { formatVariantLabel } from "@/lib/utils";
 import { checkoutItemSchema } from "@/lib/validators";
 
+import { purchaseFields, sandboxCredentials, sandboxPurchaseUrl } from "@/lib/payway-sandbox";
+
+export const dynamic = "force-dynamic";
+export function GET() {
+  return Response.json({ paywaySandbox: Boolean(sandboxCredentials()) }, { headers: { "Cache-Control": "no-store" } });
+}
+
 const requestSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(50),
-  requestId: z.string().uuid()
+  requestId: z.string().uuid(),
+  provider: z.enum(["test", "payway-sandbox"]).default("test")
 });
 
 export async function POST(request: Request) {
@@ -23,10 +31,20 @@ export async function POST(request: Request) {
   const input = requestSchema.safeParse(await request.json().catch(() => null));
   if (!input.success) return Response.json({ error: "Invalid test cart." }, { status: 400 });
   const { items, requestId } = input.data;
-  const reference = `test:${userId}:${requestId}`;
-  const lookup = () => prisma.order.findUnique({ where: { stripeSessionId: reference }, select: { orderNumber: true } });
+  const sandbox = input.data.provider === "payway-sandbox";
+  const credentials = sandboxCredentials();
+  if (sandbox && !credentials) return Response.json({ error: "PayWay sandbox credentials are required." }, { status: 503 });
+  function respond(order: { orderNumber: string; totalCents: number; status: string }) {
+    if (sandbox && credentials && order.status === "PENDING") {
+      const origin = new URL(process.env.NEXTAUTH_URL || request.url).origin;
+      return Response.json({ action: sandboxPurchaseUrl, fields: purchaseFields(credentials.merchant, credentials.key, order.orderNumber, order.totalCents, origin) });
+    }
+    return Response.json({ orderNumber: order.orderNumber });
+  }
+  const reference = `${input.data.provider}:${userId}:${requestId}`;
+  const lookup = () => prisma.order.findUnique({ where: { stripeSessionId: reference }, select: { orderNumber: true, totalCents: true, status: true } });
   const previous = await lookup();
-  if (previous) return Response.json(previous);
+  if (previous) return respond(previous);
   const variants = await prisma.variant.findMany({
     where: { id: { in: items.map(i => i.variantId) }, sku: { startsWith: "TEST-" },
       product: { ...publicCatalog, name: { endsWith: " (Test)" }, AND: { slug: { startsWith: "test-" } } } },
@@ -42,17 +60,17 @@ export async function POST(request: Request) {
   const subtotal = lines.reduce((sum, item) => sum + item.priceCents * item.quantity, 0);
   try {
     const order = await prisma.order.create({ data: {
-      orderNumber: "TEST-" + randomUUID().slice(0, 18), userId,
+      orderNumber: sandbox ? "SBX-" + randomUUID().replace(/-/g, "").slice(0, 16) : "TEST-" + randomUUID().slice(0, 18), userId,
       customerEmail: session.user.email, customerName: session.user.name || session.user.email,
-      shippingMethod: "test", shippingAddress: {}, subtotalCents: subtotal,
-      discountCents: subtotal, shippingCents: 0, totalCents: 0,
+      shippingMethod: input.data.provider, shippingAddress: {}, subtotalCents: subtotal,
+      discountCents: sandbox ? 0 : subtotal, shippingCents: 0, totalCents: sandbox ? subtotal : 0,
       status: "PENDING", stripeSessionId: reference, items: { create: lines }
-    }, select: { orderNumber: true } });
-    return Response.json(order, { status: 201 });
+    }, select: { orderNumber: true, totalCents: true, status: true } });
+    return respond(order);
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       const existing = await lookup();
-      if (existing) return Response.json(existing);
+      if (existing) return respond(existing);
     }
     throw err;
   }

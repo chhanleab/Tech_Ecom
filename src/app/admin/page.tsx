@@ -14,7 +14,7 @@ export default async function AdminOverviewPage() {
   ]);
 
   const grossRevenue = orders
-    .filter((o) => o.shippingMethod !== "test" && o.status !== "CANCELLED" && o.status !== "REFUNDED")
+    .filter((o) => o.shippingMethod !== "test" && o.shippingMethod !== "payway-sandbox" && o.status !== "CANCELLED" && o.status !== "REFUNDED")
     .reduce((sum, o) => sum + o.totalCents, 0);
 
   return (

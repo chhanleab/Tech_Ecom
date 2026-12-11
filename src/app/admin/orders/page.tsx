@@ -24,7 +24,7 @@ export default async function AdminOrdersPage() {
           </thead>
           <tbody className="divide-y divide-border">
             {orders.map((order) => (
-              <tr key={order.id}>
+              <tr key={order.id} data-order-id={order.id}>
                 <td className="p-4 font-semibold text-ink">{order.orderNumber}</td>
                 <td className="p-4">
                   <div className="text-ink">{order.customerName}</div>
@@ -35,7 +35,9 @@ export default async function AdminOrdersPage() {
                 </td>
                 <td className="p-4 font-semibold text-ink">{formatPrice(order.totalCents)}</td>
                 <td className="p-4">
-                  {order.shippingMethod === "test" ? "Test · No charge" : <OrderStatusSelect orderId={order.id} currentStatus={order.status} />}
+                  {order.shippingMethod === "test" && <span className="mr-2">Test · No charge</span>}
+                  {order.shippingMethod === "payway-sandbox" ? "PayWay sandbox · " + order.status :
+                    <OrderStatusSelect orderId={order.id} currentStatus={order.status} test={order.shippingMethod === "test"} />}
                 </td>
               </tr>
             ))}

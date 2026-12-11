@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
@@ -14,6 +14,11 @@ export default function CheckoutPage() {
   const { items, promo, getSubtotalCents, getDiscountCents } = useCartStore();
   const { status } = useSession();
   const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
+  const [sandboxAvailable, setSandboxAvailable] = useState(false);
+  const [sandbox, setSandbox] = useState(false);
+  useEffect(() => {
+    if (testCart) fetch("/api/checkout/test").then(r => r.json()).then(data => setSandboxAvailable(data.paywaySandbox === true)).catch(() => {});
+  }, [testCart]);
   const requestKey = useRef({ cart: "", id: "" });
   const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard");
   const [loading, setLoading] = useState(false);
@@ -54,10 +59,24 @@ export default function CheckoutPage() {
         if (requestKey.current.cart !== cart) requestKey.current = { cart, id: crypto.randomUUID() };
         const response = await fetch("/api/checkout/test", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: lines, requestId: requestKey.current.id })
+          body: JSON.stringify({ items: lines, requestId: requestKey.current.id, provider: sandbox ? "payway-sandbox" : "test" })
         });
         const data = await response.json();
         if (!response.ok) { setError(data.error || "Test checkout failed."); setLoading(false); return; }
+        if (data.fields && data.action) {
+          const payment = document.createElement("form");
+          payment.method = "POST";
+          payment.enctype = "multipart/form-data";
+          payment.action = data.action;
+          for (const [name, value] of Object.entries(data.fields)) {
+            const field = document.createElement("input");
+            field.type = "hidden"; field.name = name; field.value = String(value);
+            payment.appendChild(field);
+          }
+          document.body.appendChild(payment);
+          payment.submit();
+          return;
+        }
         useCartStore.getState().clearCart();
         window.location.assign("/account/orders#" + encodeURIComponent(data.orderNumber));
         return;
@@ -115,6 +134,10 @@ export default function CheckoutPage() {
           {testCart ? <section className="glass-surface rounded-panel border border-border p-6">
             <h2 className="font-display text-2xl">Test checkout</h2>
             <p className="mt-2 text-sm">This order is saved to your account for testing. No payment or delivery is involved.</p>
+            {sandboxAvailable && <label className="mt-4 flex items-center gap-2">
+              <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} />
+              Try ABA PayWay sandbox with test payment details
+            </label>}
           </section> : <>
           <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-5">
             <h2 className="font-display text-2xl text-ink">Delivery Details</h2>
@@ -252,12 +275,12 @@ export default function CheckoutPage() {
                 </div>
               )}
               <div className="flex justify-between text-muted">
-                <span>{testCart ? "Test discount" : "Shipping"}</span>
-                <span>{testCart ? "-" + formatPrice(subtotal) : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
+                <span>{testCart && !sandbox ? "Test discount" : "Shipping"}</span>
+                <span>{testCart ? (sandbox ? "Free" : "-" + formatPrice(subtotal)) : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold text-ink">
                 <span>Total</span>
-                <span>{formatPrice(testCart ? 0 : total)}</span>
+                <span>{formatPrice(testCart ? (sandbox ? subtotal : 0) : total)}</span>
               </div>
             </div>
 
@@ -265,7 +288,7 @@ export default function CheckoutPage() {
 
             {testCart && status === "unauthenticated" ? <Link href="/account?callbackUrl=/checkout" className="block text-center underline">Sign in to place a test order</Link> :
             <Button type="submit" size="lg" disabled={testCart && status === "loading"} loading={loading} className="w-full">
-              <Lock className="h-4 w-4" /> {testCart ? "Place test order" : `Pay with Stripe (${formatPrice(total)})`}
+              <Lock className="h-4 w-4" /> {testCart ? (sandbox ? "Open ABA PayWay sandbox" : "Place test order") : `Pay with Stripe (${formatPrice(total)})`}
             </Button>}
           </div>
         </div>
