@@ -34,10 +34,25 @@ export async function POST(request: Request) {
   const sandbox = input.data.provider === "payway-sandbox";
   const credentials = sandboxCredentials();
   if (sandbox && !credentials) return Response.json({ error: "PayWay sandbox credentials are required." }, { status: 503 });
-  function respond(order: { orderNumber: string; totalCents: number; status: string }) {
+  async function respond(order: { orderNumber: string; totalCents: number; status: string }) {
     if (sandbox && credentials && order.status === "PENDING") {
       const origin = new URL(process.env.NEXTAUTH_URL || request.url).origin;
-      return Response.json({ action: sandboxPurchaseUrl, fields: purchaseFields(credentials.merchant, credentials.key, order.orderNumber, order.totalCents, origin) });
+      const fields = purchaseFields(credentials.merchant, credentials.key, order.orderNumber, order.totalCents, origin);
+      const form = new FormData();
+      for (const [name, value] of Object.entries(fields)) form.append(name, value);
+      try {
+        const response = await fetch(sandboxPurchaseUrl, { method: "POST", body: form,
+          headers: { Accept: "application/json", Origin: origin, Referer: origin + "/checkout" },
+          cache: "no-store", signal: AbortSignal.timeout(15000) });
+        const result = await response.json();
+        if (response.ok && result.status?.code === "00" && result.status.tran_id === order.orderNumber &&
+            typeof result.qrImage === "string" && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(result.qrImage)) {
+          return Response.json({ orderNumber: order.orderNumber, sandboxQr: result.qrImage });
+        }
+      } catch {
+        // The same request ID can retry a pending sandbox order.
+      }
+      return Response.json({ error: "ABA sandbox did not return a payment QR. Retry or check the sandbox merchant settings." }, { status: 502 });
     }
     return Response.json({ orderNumber: order.orderNumber });
   }

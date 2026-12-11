@@ -15,6 +15,7 @@ export default function CheckoutPage() {
   const { status } = useSession();
   const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
+  const [sandboxPayment, setSandboxPayment] = useState<{ order: string; qr: string } | null>(null);
   const [sandbox, setSandbox] = useState(false);
   useEffect(() => {
     if (testCart) fetch("/api/checkout/test").then(r => r.json()).then(data => setSandboxAvailable(data.paywaySandbox === true)).catch(() => {});
@@ -63,18 +64,9 @@ export default function CheckoutPage() {
         });
         const data = await response.json();
         if (!response.ok) { setError(data.error || "Test checkout failed."); setLoading(false); return; }
-        if (data.fields && data.action) {
-          const payment = document.createElement("form");
-          payment.method = "POST";
-          payment.enctype = "multipart/form-data";
-          payment.action = data.action;
-          for (const [name, value] of Object.entries(data.fields)) {
-            const field = document.createElement("input");
-            field.type = "hidden"; field.name = name; field.value = String(value);
-            payment.appendChild(field);
-          }
-          document.body.appendChild(payment);
-          payment.submit();
+        if (data.sandboxQr) {
+          setSandboxPayment({ order: data.orderNumber, qr: data.sandboxQr });
+          setLoading(false);
           return;
         }
         useCartStore.getState().clearCart();
@@ -108,6 +100,15 @@ export default function CheckoutPage() {
     }
   };
 
+  if (sandboxPayment) return (
+    <main className="mx-auto max-w-md px-6 pt-32 text-center">
+      <h1 className="font-display text-3xl">ABA PayWay sandbox</h1>
+      <p className="my-3 text-sm">Use ABA's sandbox payment simulator for this test order.</p>
+      <img src={sandboxPayment.qr} alt="ABA sandbox payment QR code" className="mx-auto w-64 max-w-full" />
+      <p className="my-3">{sandboxPayment.order}</p>
+      <Link className="underline" href={"/account/orders#" + sandboxPayment.order}>Check order status</Link>
+    </main>
+  );
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-36 pb-24 text-center">
