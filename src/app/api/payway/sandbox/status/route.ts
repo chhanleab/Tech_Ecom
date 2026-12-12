@@ -1,3 +1,4 @@
+import { notifyPurchase } from "@/lib/telegram";
 import { createHmac } from "node:crypto";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -31,7 +32,8 @@ export async function GET(request: Request) {
     if (payment?.payment_status === "APPROVED" && String(payment.payment_status_code) === "0") {
       if (payment.payment_currency !== "USD" || !/^\d+(\.\d{1,2})?$/.test(String(payment.original_amount)) ||
           Math.round(Number(payment.original_amount) * 100) !== order.totalCents) return new Response(null, { status: 409 });
-      await prisma.order.updateMany({ where: { ...where, status: "PENDING" }, data: { status: "PAID" } });
+      const updated = await prisma.order.updateMany({ where: { ...where, status: "PENDING" }, data: { status: "PAID" } });
+      if (updated.count) await notifyPurchase(orderNumber, "PayWay sandbox paid");
       return reply((await prisma.order.findUniqueOrThrow({ where: { orderNumber }, select: { status: true } })).status);
     }
     if (["DECLINED", "CANCELLED", "EXPIRED"].includes(payment?.payment_status)) return reply(payment.payment_status);

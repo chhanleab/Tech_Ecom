@@ -1,3 +1,4 @@
+import { notifyPurchase } from "@/lib/telegram";
 import { publicCatalog } from "@/lib/public-catalog";
 import { productImages } from "@/lib/product-images";
 import { NextRequest, NextResponse } from "next/server";
@@ -112,6 +113,7 @@ export async function POST(req: NextRequest) {
         if (error instanceof Error && error.message === "stock") return NextResponse.json({ error: "Stock changed. Please review your bag." }, { status: 409 });
         throw error;
       }
+      await notifyPurchase(orderNumber, "Cash on delivery order");
       return NextResponse.json({ orderNumber });
     }
 

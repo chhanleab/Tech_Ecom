@@ -1,3 +1,4 @@
+import { notifyPurchase } from "@/lib/telegram";
 import { prisma } from "@/lib/prisma";
 import { sandboxCredentials, validSignature } from "@/lib/payway-sandbox";
 
@@ -18,6 +19,7 @@ export async function POST(request: Request) {
   if (!order || order.shippingMethod !== "payway-sandbox" || Math.round(Number(data.original_amount) * 100) !== order.totalCents) {
     return new Response(null, { status: 409 });
   }
-  await prisma.order.updateMany({ where: { id: order.id, status: "PENDING" }, data: { status: "PAID" } });
+  const updated = await prisma.order.updateMany({ where: { id: order.id, status: "PENDING" }, data: { status: "PAID" } });
+  if (updated.count) await notifyPurchase(order.orderNumber, "PayWay sandbox paid");
   return new Response(null, { status: 204 });
 }

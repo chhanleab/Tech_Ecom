@@ -1,3 +1,4 @@
+import { notifyPurchase } from "@/lib/telegram";
 import { randomUUID } from "node:crypto";
 import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
       discountCents: noCharge ? subtotal : 0, shippingCents: 0, totalCents: noCharge ? 0 : subtotal,
       status: "PENDING", stripeSessionId: reference, items: { create: lines }
     }, select: { orderNumber: true, totalCents: true, status: true } });
+    if (input.data.provider === "test-cash") await notifyPurchase(order.orderNumber, "Test cash order");
     return respond(order);
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
