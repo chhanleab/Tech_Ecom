@@ -36,7 +36,7 @@ export default async function AccountOrdersPage() {
                   <div className="text-xs text-muted">{new Date(order.createdAt).toLocaleDateString()}</div>
                 </div>
                 <div className="flex items-center gap-4">
-                  <Badge variant="accent">{order.shippingMethod === "test" ? "Test · No charge · " + order.status : order.shippingMethod === "payway-sandbox" ? "PayWay sandbox · " + order.status : order.status}</Badge>
+                  <Badge variant="accent">{order.shippingMethod === "test-cash" ? "Test cash on delivery · " + order.status : order.shippingMethod.startsWith("cash-") ? "Cash on delivery · " + order.status : order.shippingMethod === "test" ? "Test · No charge · " + order.status : order.shippingMethod === "payway-sandbox" ? "PayWay sandbox · " + order.status : order.status}</Badge>
                   <span className="font-semibold text-ink">{formatPrice(order.totalCents)}</span>
                 </div>
               </div>

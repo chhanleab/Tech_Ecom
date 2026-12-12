@@ -13,7 +13,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const status = (await req.json().catch(() => null))?.status;
   if (!Object.values(OrderStatus).includes(status)) return NextResponse.json({ error: "Invalid status" }, { status: 400 });
   const updated = await prisma.order.updateMany({
-    where: { id: params.id, shippingMethod: { notIn: status === "PAID" || status === "REFUNDED" ? ["payway-sandbox", "test"] : ["payway-sandbox"] } },
+    where: { id: params.id, shippingMethod: { notIn: status === "PAID" || status === "REFUNDED" ? ["payway-sandbox", "test", "test-cash"] : ["payway-sandbox"] } },
     data: { status: status as OrderStatus }
   });
 

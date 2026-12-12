@@ -22,6 +22,8 @@ export const checkoutRequestSchema = z.object({
   items: z.array(checkoutItemSchema).min(1, "Cart cannot be empty"),
   shippingAddress: shippingAddressSchema,
   shippingMethod: z.enum(["standard", "express"]),
+  paymentMethod: z.enum(["card", "cash"]).default("card"),
+  requestId: z.string().uuid().optional(),
   promoCode: z.string().optional()
 });
 

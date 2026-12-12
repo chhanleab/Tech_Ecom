@@ -18,12 +18,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid checkout input" }, { status: 400 });
     }
 
-    if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
+    if (parsed.data.paymentMethod === "card" && (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET)) {
       return NextResponse.json({ error: "Payments are temporarily unavailable." }, { status: 503 });
     }
 
     const { items, shippingAddress, shippingMethod, promoCode } = parsed.data;
     const session = await getServerSession(authOptions);
+
+    const cash = parsed.data.paymentMethod === "cash";
+    const userId = (session?.user as { id?: string } | undefined)?.id;
+    if (cash && !userId) return NextResponse.json({ error: "Sign in to place a cash order." }, { status: 401 });
+    if (cash && (!parsed.data.requestId || !shippingAddress.phone?.trim())) return NextResponse.json({ error: "A phone number and order reference are required." }, { status: 400 });
+    const reference = `cash:${userId}:${parsed.data.requestId}`;
+    const previousCash = () => prisma.order.findUnique({ where: { stripeSessionId: reference }, select: { orderNumber: true } });
+    if (cash) {
+      const previous = await previousCash();
+      if (previous) return NextResponse.json(previous);
+    }
 
     // Fetch authoritative variant prices and stock from the database
     const variantIds = items.map((i) => i.variantId);
@@ -80,6 +91,29 @@ export async function POST(req: NextRequest) {
     });
 
     const orderNumber = generateOrderNumber();
+
+    if (cash) {
+      try {
+        await prisma.$transaction(async tx => {
+          await tx.order.create({ data: {
+            orderNumber, userId, customerEmail: shippingAddress.email, customerName: shippingAddress.fullName,
+            shippingAddress, shippingMethod: "cash-" + shippingMethod, subtotalCents,
+            discountCents: totals.discountCents, shippingCents: totals.shippingCents, totalCents: totals.totalCents, promoCode: promo?.code || null,
+            status: "PENDING", stripeSessionId: reference, items: { create: lineItemsData }
+          } });
+          for (const item of lineItemsData) {
+            const reserved = await tx.variant.updateMany({ where: { id: item.variantId, stock: { gte: item.quantity } }, data: { stock: { decrement: item.quantity } } });
+            if (!reserved.count) throw new Error("stock");
+          }
+        });
+      } catch (error) {
+        const previous = await previousCash();
+        if (previous) return NextResponse.json(previous);
+        if (error instanceof Error && error.message === "stock") return NextResponse.json({ error: "Stock changed. Please review your bag." }, { status: 409 });
+        throw error;
+      }
+      return NextResponse.json({ orderNumber });
+    }
 
     const stripeSession = await stripe.checkout.sessions.create({
       mode: "payment",

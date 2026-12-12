@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
-import { Lock, ArrowLeft } from "lucide-react";
+import { Lock, ArrowLeft, Banknote, QrCode, CreditCard } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { SandboxPayment, type Payment } from "@/components/SandboxPayment";
 import { BRAND } from "@/config/brand";
@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/Button";
 
 export default function CheckoutPage() {
   const { items, promo, getSubtotalCents, getDiscountCents } = useCartStore();
-  const { status } = useSession();
+  const { status, data: session } = useSession();
   const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
   const [sandboxPayment, setSandboxPayment] = useState<Payment | null>(null);
-  const [sandbox, setSandbox] = useState(false);
+  const [method, setMethod] = useState<"cash" | "payway" | "card">("cash");
+  const sandbox = method === "payway" && testCart;
   useEffect(() => {
     if (testCart) fetch("/api/checkout/test").then(r => r.json()).then(data => setSandboxAvailable(data.paywaySandbox === true)).catch(() => {});
   }, [testCart]);
@@ -34,9 +35,13 @@ export default function CheckoutPage() {
     city: "",
     state: "",
     postalCode: "",
-    country: "US",
+    country: "KH",
     phone: ""
   });
+
+  useEffect(() => {
+    if (session?.user) setForm(f => ({ ...f, fullName: f.fullName || session.user?.name || "", email: f.email || session.user?.email || "" }));
+  }, [session]);
 
   const subtotal = getSubtotalCents();
   const discount = getDiscountCents();
@@ -55,13 +60,14 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      const lines = items.map(({ variantId, quantity }) => ({ variantId, quantity }));
+      const cart = JSON.stringify(lines);
+      const fingerprint = JSON.stringify([lines, form, method, shippingMethod, promo?.code]);
+      if (requestKey.current.cart !== fingerprint) requestKey.current = { cart: fingerprint, id: crypto.randomUUID() };
       if (testCart) {
-        const lines = items.map(({ variantId, quantity }) => ({ variantId, quantity }));
-        const cart = JSON.stringify(lines);
-        if (requestKey.current.cart !== cart) requestKey.current = { cart, id: crypto.randomUUID() };
         const response = await fetch("/api/checkout/test", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ items: lines, requestId: requestKey.current.id, provider: sandbox ? "payway-sandbox" : "test" })
+          body: JSON.stringify({ items: lines, requestId: requestKey.current.id, provider: sandbox ? "payway-sandbox" : "test-cash", shippingAddress: form })
         });
         const data = await response.json();
         if (!response.ok) { setError(data.error || "Test checkout failed."); setLoading(false); return; }
@@ -79,6 +85,7 @@ export default function CheckoutPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
+          paymentMethod: method === "card" ? "card" : "cash", requestId: requestKey.current.id,
           shippingAddress: form,
           shippingMethod,
           promoCode: promo?.code
@@ -92,6 +99,11 @@ export default function CheckoutPage() {
         return;
       }
 
+      if (data.orderNumber) {
+        useCartStore.getState().clearCart();
+        window.location.assign("/account/orders#" + encodeURIComponent(data.orderNumber));
+        return;
+      }
       if (data.url) {
         window.location.href = data.url;
       }
@@ -126,81 +138,34 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleCheckout} className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-7">
-          {testCart ? <section className="glass-surface rounded-panel border border-border p-6">
-            <h2 className="font-display text-2xl">Test checkout</h2>
-            <p className="mt-2 text-sm">This order is saved to your account for testing. No payment or delivery is involved.</p>
-            {sandboxAvailable && <label className="mt-4 flex items-center gap-2">
-              <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} />
-              Try ABA PayWay sandbox with test payment details
-            </label>}
-          </section> : <>
           <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-5">
-            <h2 className="font-display text-2xl text-ink">Delivery Details</h2>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">Full Name *</label>
-                <input
-                  required
-                  value={form.fullName}
-                  onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">Email for Receipt *</label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-muted mb-1.5">Street Address *</label>
-              <input
-                required
-                value={form.line1}
-                onChange={(e) => setForm({ ...form, line1: e.target.value })}
-                className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">City *</label>
-                <input
-                  required
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">State / Region *</label>
-                <input
-                  required
-                  value={form.state}
-                  onChange={(e) => setForm({ ...form, state: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-muted mb-1.5">Postal Code *</label>
-                <input
-                  required
-                  value={form.postalCode}
-                  onChange={(e) => setForm({ ...form, postalCode: e.target.value })}
-                  className="h-11 w-full rounded-xl border border-border bg-white/50 dark:bg-white/[0.06] backdrop-blur-md px-4 text-base sm:text-sm text-ink focus:border-accent focus:outline-none"
-                />
-              </div>
+            <h2 className="font-display text-2xl text-ink">Contact &amp; delivery</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {([
+                ["fullName", "Full name", "name", "text"], ["email", "Contact email", "email", "email"],
+                ["phone", "Phone number", "tel", "tel"], ["line1", "Street address", "street-address", "text"],
+                ["city", "City or district", "address-level2", "text"], ["state", "Province or region", "address-level1", "text"],
+                ["postalCode", "Postal code", "postal-code", "text"], ["country", "Country code", "country", "text"]
+              ] as const).map(([key, label, autoComplete, type]) => <label key={key} className="block text-sm text-ink">
+                {label}<input required autoComplete={autoComplete} type={type} value={form[key]}
+                  onChange={e => setForm({ ...form, [key]: e.target.value })}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-border bg-white/55 px-4 text-base text-ink focus:border-accent focus:outline-none dark:bg-white/[0.06]" />
+              </label>)}
             </div>
           </div>
-
-          {/* Shipping Method */}
+          <fieldset className="glass-surface rounded-panel border border-border p-6 sm:p-8" aria-label="Payment method">
+            <h2 className="mb-4 font-display text-2xl">Payment method</h2>
+            {([
+              { id: "cash", label: "Cash on delivery", description: testCart ? "Try a cash order. No delivery or collection takes place." : "Pay the courier when your order arrives.", Icon: Banknote },
+              ...(testCart && sandboxAvailable ? [{ id: "payway" as const, label: "ABA PayWay", description: "Scan a KHQR with the ABA simulator. Test payment only.", Icon: QrCode }] : []),
+              ...(!testCart ? [{ id: "card" as const, label: "Credit or debit card", description: "Pay securely through Stripe.", Icon: CreditCard }] : [])
+            ] as const).map(({ id, label, description, Icon }) => <label key={id} className={`mb-2 flex cursor-pointer items-center gap-4 rounded-2xl border p-4 last:mb-0 ${method === id ? "border-accent bg-accent/10" : "border-border bg-surface/40"}`}>
+              <Icon aria-hidden className="h-5 w-5 shrink-0 text-accent" />
+              <span className="flex-1"><strong className="block text-sm">{label}</strong><span className="text-xs text-muted">{description}</span></span>
+              <input type="radio" name="payment" checked={id === method} onChange={() => setMethod(id)} className="accent-accent" />
+            </label>)}
+          </fieldset>
+          {!testCart && <>
           <div className="rounded-panel border border-border glass-surface p-6 sm:p-8 space-y-4">
             <h2 className="font-display text-2xl text-ink">Courier Speed</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -270,20 +235,20 @@ export default function CheckoutPage() {
                 </div>
               )}
               <div className="flex justify-between text-muted">
-                <span>{testCart && !sandbox ? "Test discount" : "Shipping"}</span>
-                <span>{testCart ? (sandbox ? "Free" : "-" + formatPrice(subtotal)) : shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
+                <span>Shipping</span>
+                <span>{testCart || shippingCents === 0 ? "Free" : formatPrice(shippingCents)}</span>
               </div>
               <div className="flex justify-between border-t border-border pt-3 text-lg font-semibold text-ink">
                 <span>Total</span>
-                <span>{formatPrice(testCart ? (sandbox ? subtotal : 0) : total)}</span>
+                <span>{formatPrice(testCart ? subtotal : total)}</span>
               </div>
             </div>
 
             {error && <p className="rounded-xl bg-red-500/10 p-3 text-xs text-red-600">{error}</p>}
 
-            {testCart && status === "unauthenticated" ? <Link href="/account?callbackUrl=/checkout" className="block text-center underline">Sign in to place a test order</Link> :
-            <Button type="submit" size="lg" disabled={testCart && status === "loading"} loading={loading} className="w-full">
-              <Lock className="h-4 w-4" /> {testCart ? (sandbox ? "Open ABA PayWay sandbox" : "Place test order") : `Pay with Stripe (${formatPrice(total)})`}
+            {(testCart || method === "cash") && status === "unauthenticated" ? <Link href="/account?callbackUrl=/checkout" className="block text-center underline">Sign in to place your order</Link> :
+            <Button type="submit" size="lg" disabled={(testCart || method === "cash") && status === "loading"} loading={loading} className="w-full">
+              <Lock className="h-4 w-4" /> {sandbox ? "Continue to ABA PayWay" : method === "cash" ? (testCart ? "Place test cash order" : "Place cash order") : "Continue to card payment"}
             </Button>}
           </div>
         </div>

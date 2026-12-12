@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { productImages } from "@/lib/product-images";
 import { publicCatalog } from "@/lib/public-catalog";
 import { formatVariantLabel } from "@/lib/utils";
-import { checkoutItemSchema } from "@/lib/validators";
+import { checkoutItemSchema, shippingAddressSchema } from "@/lib/validators";
 
 import { purchaseFields, sandboxCredentials, sandboxPurchaseUrl } from "@/lib/payway-sandbox";
 
@@ -19,7 +19,8 @@ export function GET() {
 const requestSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(50),
   requestId: z.string().uuid(),
-  provider: z.enum(["test", "payway-sandbox"]).default("test")
+  shippingAddress: shippingAddressSchema.optional(),
+  provider: z.enum(["test", "test-cash", "payway-sandbox"]).default("test")
 });
 
 export async function POST(request: Request) {
@@ -32,6 +33,9 @@ export async function POST(request: Request) {
   if (!input.success) return Response.json({ error: "Invalid test cart." }, { status: 400 });
   const { items, requestId } = input.data;
   const sandbox = input.data.provider === "payway-sandbox";
+  const address = input.data.shippingAddress;
+  if (input.data.provider === "test-cash" && !address?.phone) return Response.json({ error: "Enter delivery details and a phone number." }, { status: 400 });
+  const noCharge = input.data.provider === "test";
   const credentials = sandboxCredentials();
   if (sandbox && !credentials) return Response.json({ error: "PayWay sandbox credentials are required." }, { status: 503 });
   async function respond(order: { orderNumber: string; totalCents: number; status: string }) {
@@ -79,9 +83,9 @@ export async function POST(request: Request) {
   try {
     const order = await prisma.order.create({ data: {
       orderNumber: sandbox ? "SBX-" + randomUUID().replace(/-/g, "").slice(0, 16) : "TEST-" + randomUUID().slice(0, 18), userId,
-      customerEmail: session.user.email, customerName: session.user.name || session.user.email,
-      shippingMethod: input.data.provider, shippingAddress: {}, subtotalCents: subtotal,
-      discountCents: sandbox ? 0 : subtotal, shippingCents: 0, totalCents: sandbox ? subtotal : 0,
+      customerEmail: session.user.email, customerName: address?.fullName || session.user.name || session.user.email,
+      shippingMethod: input.data.provider, shippingAddress: address || {}, subtotalCents: subtotal,
+      discountCents: noCharge ? subtotal : 0, shippingCents: 0, totalCents: noCharge ? 0 : subtotal,
       status: "PENDING", stripeSessionId: reference, items: { create: lines }
     }, select: { orderNumber: true, totalCents: true, status: true } });
     return respond(order);

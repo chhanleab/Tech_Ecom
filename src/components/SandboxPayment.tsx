@@ -55,20 +55,32 @@ export function SandboxPayment({ payment, close }: { payment: Payment; close: ()
     return () => { controller.abort(); clearTimeout(timer); };
   }, [payment, attempt]);
 
-  return <dialog ref={dialog} onCancel={close} aria-labelledby="pay-title" className="m-auto w-[min(92vw,25rem)] max-h-[94dvh] overflow-y-auto rounded-panel border border-border bg-surface p-6 text-center text-ink shadow-glass backdrop:bg-black/65 backdrop:backdrop-blur-sm">
-    <div className="flex items-center justify-between text-xs text-muted"><span>ThyNet · ABA PayWay Sandbox</span><button type="button" onClick={close} aria-label="Close payment" className="rounded-full p-2"><X size={18}/></button></div>
-    {paid && <CheckCircle2 className="mx-auto my-4 h-12 w-12 text-accent" />}
-    <h2 id="pay-title" aria-live="polite" className="mt-3 font-display text-3xl">{paid ? "Payment complete" : state === "closed" ? "Payment closed" : "Scan to pay"}</h2>
-    <p className="my-3 text-xl font-semibold">{formatPrice(payment.cents)} USD</p>
-    {paid || state === "closed" ? <p className="text-sm text-muted">{paid ? "ABA confirmed your simulator payment." : "This payment is no longer pending."}</p> :
-      <>{seconds > 0 && <img src={payment.qr} alt="Scan this PayWay QR with the ABA simulator" className="mx-auto my-4 w-56 max-w-full rounded-card bg-white p-3"/>}
-      <p className="text-sm">{seconds ? "Scan with the ABA simulator and approve the payment." : "The scan window has ended. Check the status if you already paid."}</p>
-      {seconds > 0 && <p className="mt-1 text-xs tabular-nums text-muted">QR expires in {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
-      {seconds > 0 && payment.appLink && <a href={payment.appLink} className="mt-3 inline-block underline">Open ABA for this test payment</a>}
-      <p role="status" className="mt-3 text-sm text-muted">{state === "offline" ? "Couldn’t reach the payment service. Retrying…" : "Waiting for payment confirmation…"}</p>
-      <button type="button" className="mt-3 underline disabled:opacity-50" disabled={busy} onClick={() => retry(n => n + 1)}>Check payment status</button></>}
-    <p className="my-4 text-xs text-muted">{payment.order}</p>
-    <Link className="inline-block rounded-full bg-accent px-5 py-2 text-sm font-semibold text-bg" href={"/account/orders#" + payment.order}>View order history</Link>
-    {paid && <Link className="ml-3 text-sm underline" href="/shop">Continue shopping</Link>}
+  const waiting = !paid && state !== "closed";
+  return <dialog ref={dialog} onCancel={close} aria-labelledby="pay-title"
+    className="m-auto max-h-[90dvh] w-[min(94vw,42rem)] overflow-y-auto rounded-panel border border-border bg-bg p-0 text-ink shadow-glass backdrop:bg-slate-950/40 backdrop:backdrop-blur-sm">
+    <div className="bg-gradient-to-br from-cyan/20 via-surface/80 to-accent/15 p-5 sm:p-8">
+      <header className="flex items-start justify-between gap-4">
+        <div><p className="text-sm font-semibold text-accent">ThyNet · ABA PayWay</p>
+          <h2 id="pay-title" aria-live="polite" className="mt-1 font-display text-3xl">{paid ? "Payment complete" : waiting ? "Pay with KHQR" : "Payment closed"}</h2></div>
+        <button type="button" onClick={close} aria-label="Close payment" className="rounded-full border border-border bg-surface/70 p-2"><X size={18}/></button>
+      </header>
+      <div className="my-5 grid items-center gap-5 rounded-card border border-border bg-surface/60 p-4 sm:grid-cols-2">
+        {waiting && seconds > 0 ? <img src={payment.qr} alt="ABA simulator payment QR" className="mx-auto w-48 max-w-full rounded-xl bg-white p-2 sm:w-full"/> :
+          paid ? <CheckCircle2 className="mx-auto h-16 w-16 text-accent"/> : null}
+        <div><p className="text-xs text-muted">Sandbox payment · USD</p>
+          <p className="mt-1 font-display text-4xl">{formatPrice(payment.cents)}</p>
+          <p className="mt-3 text-sm">{paid ? "ABA confirmed your simulator payment." : !waiting ? "This payment has closed." : seconds ? "Scan the QR with your ABA simulator, then approve the payment." : "The QR has expired. Check the status if you already paid."}</p>
+          {waiting && seconds > 0 && <p className="mt-3 text-xs font-medium tabular-nums text-accent">QR expires in {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</p>}
+          <p className="mt-3 break-all text-xs text-muted">{payment.order}</p>
+        </div>
+      </div>
+      {waiting && <p role="status" className="mb-4 text-sm text-muted">{state === "offline" ? "Payment status unavailable. Try again." : "Awaiting confirmation from ABA"}</p>}
+      <div className="flex flex-wrap items-center gap-3 text-sm font-semibold">
+        {waiting && seconds > 0 && payment.appLink && <a href={payment.appLink} className="rounded-full bg-accent px-5 py-3 text-white dark:text-bg">Open ABA</a>}
+        {waiting && <button type="button" disabled={busy} onClick={() => retry(n => n + 1)} className="rounded-full border border-border bg-surface/60 px-4 py-3 disabled:opacity-60">Check status</button>}
+        <Link href={"/account/orders#" + payment.order} className="rounded-full px-2 py-3 text-accent">Order history</Link>
+        {paid && <Link href="/shop" className="text-accent">Continue shopping</Link>}
+      </div>
+    </div>
   </dialog>;
 }

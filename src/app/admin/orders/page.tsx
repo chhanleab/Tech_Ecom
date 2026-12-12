@@ -29,15 +29,17 @@ export default async function AdminOrdersPage() {
                 <td className="p-4">
                   <div className="text-ink">{order.customerName}</div>
                   <div className="text-xs text-muted">{order.customerEmail}</div>
+                  {order.shippingAddress && typeof order.shippingAddress === "object" && !Array.isArray(order.shippingAddress) && <div className="mt-1 max-w-xs text-xs text-muted">{["phone", "line1", "city", "state", "postalCode", "country"].map(k => (order.shippingAddress as Record<string, unknown>)[k]).filter(v => typeof v === "string" && v).join(" · ")}</div>}
                 </td>
                 <td className="p-4 text-xs text-muted">
                   {order.items.map((i) => `${i.productName} ×${i.quantity}`).join(", ")}
                 </td>
                 <td className="p-4 font-semibold text-ink">{formatPrice(order.totalCents)}</td>
                 <td className="p-4">
+                  {(order.shippingMethod.startsWith("cash-") || order.shippingMethod === "test-cash") && <span className="mr-2">{order.shippingMethod === "test-cash" ? "Test cash on delivery" : "Cash on delivery"}</span>}
                   {order.shippingMethod === "test" && <span className="mr-2">Test · No charge</span>}
                   {order.shippingMethod === "payway-sandbox" ? "PayWay sandbox · " + order.status :
-                    <OrderStatusSelect orderId={order.id} currentStatus={order.status} test={order.shippingMethod === "test"} />}
+                    <OrderStatusSelect orderId={order.id} currentStatus={order.status} test={["test", "test-cash"].includes(order.shippingMethod)} />}
                 </td>
               </tr>
             ))}
