@@ -15,13 +15,19 @@ export default function CheckoutPage() {
   const { items, promo, getSubtotalCents, getDiscountCents } = useCartStore();
   const { status, data: session } = useSession();
   const testCart = items.length > 0 && items.every(item => item.name.endsWith(" (Test)"));
+  const mixedCart = !testCart && items.some(item => item.name.endsWith(" (Test)"));
+  const [cardAvailable, setCardAvailable] = useState(false);
   const [sandboxAvailable, setSandboxAvailable] = useState(false);
   const [sandboxPayment, setSandboxPayment] = useState<Payment | null>(null);
   const [method, setMethod] = useState<"cash" | "payway" | "card">("cash");
   const sandbox = method === "payway" && testCart;
   useEffect(() => {
-    if (testCart) fetch("/api/checkout/test").then(r => r.json()).then(data => setSandboxAvailable(data.paywaySandbox === true)).catch(() => {});
-  }, [testCart]);
+    fetch("/api/checkout/test").then(r => r.json()).then(data => {
+      setSandboxAvailable(data.paywaySandbox === true);
+      setCardAvailable(data.cardAvailable === true);
+    }).catch(() => {});
+  }, []);
+  useEffect(() => { setMethod("cash"); setError(null); }, [testCart, mixedCart]);
   const requestKey = useRef({ cart: "", id: "" });
   const [shippingMethod, setShippingMethod] = useState<"standard" | "express">("standard");
   const [loading, setLoading] = useState(false);
@@ -113,6 +119,15 @@ export default function CheckoutPage() {
     }
   };
 
+  if (mixedCart && !sandboxPayment) return (
+    <main className="mx-auto max-w-2xl px-6 pb-24 pt-36">
+      <section className="glass-surface rounded-panel border border-border p-6 sm:p-8">
+        <h1 className="font-display text-3xl text-ink">Separate your test and store items</h1>
+        <p className="my-4 text-sm text-muted">For an ABA simulator payment, keep only products marked (Test) in your bag. For a regular order, remove the test products.</p>
+        <Button onClick={() => useCartStore.getState().openDrawer()}>Edit bag</Button>
+      </section>
+    </main>
+  );
   if (items.length === 0 && !sandboxPayment) {
     return (
       <div className="mx-auto max-w-2xl px-6 pt-36 pb-24 text-center">
@@ -158,7 +173,7 @@ export default function CheckoutPage() {
             {([
               { id: "cash", label: "Cash on delivery", description: testCart ? "Try a cash order. No delivery or collection takes place." : "Pay the courier when your order arrives.", Icon: Banknote },
               ...(testCart && sandboxAvailable ? [{ id: "payway" as const, label: "ABA PayWay", description: "Scan a KHQR with the ABA simulator. Test payment only.", Icon: QrCode }] : []),
-              ...(!testCart ? [{ id: "card" as const, label: "Credit or debit card", description: "Pay securely through Stripe.", Icon: CreditCard }] : [])
+              ...(!testCart && cardAvailable ? [{ id: "card" as const, label: "Credit or debit card", description: "Pay securely through Stripe.", Icon: CreditCard }] : [])
             ] as const).map(({ id, label, description, Icon }) => <label key={id} className={`mb-2 flex cursor-pointer items-center gap-4 rounded-2xl border p-4 last:mb-0 ${method === id ? "border-accent bg-accent/10" : "border-border bg-surface/40"}`}>
               <Icon aria-hidden className="h-5 w-5 shrink-0 text-accent" />
               <span className="flex-1"><strong className="block text-sm">{label}</strong><span className="text-xs text-muted">{description}</span></span>

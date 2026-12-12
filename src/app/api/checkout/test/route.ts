@@ -14,7 +14,7 @@ import { purchaseFields, sandboxCredentials, sandboxPurchaseUrl } from "@/lib/pa
 
 export const dynamic = "force-dynamic";
 export function GET() {
-  return Response.json({ paywaySandbox: Boolean(sandboxCredentials()) }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ paywaySandbox: Boolean(sandboxCredentials()), cardAvailable: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET) }, { headers: { "Cache-Control": "no-store" } });
 }
 
 const requestSchema = z.object({
